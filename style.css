@@ -1,0 +1,73 @@
+/* City Bloxx — ретро-стиль Nokia X2-00. Усі розміри через --u (1 логічний піксель екрана 240px). */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#0d1822;overflow:hidden;touch-action:manipulation;
+  font-family:"Courier New",ui-monospace,Menlo,monospace}
+body{display:flex;align-items:center;justify-content:center}
+
+#phone{position:relative;--u:2px;background:#000;overflow:hidden;
+  box-shadow:0 0 0 calc(var(--u)*3) #1c1c20,0 0 0 calc(var(--u)*4) #4a4a52,0 calc(var(--u)*6) calc(var(--u)*24) #000a}
+#cv{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+
+.hidden{display:none!important}
+
+#btn-pause{position:absolute;top:calc(var(--u)*4);right:calc(var(--u)*4);z-index:5;
+  width:calc(var(--u)*20);height:calc(var(--u)*20);padding:0;
+  font:bold calc(var(--u)*9) "Courier New",monospace;color:#1a1a1a;background:#ffd23f;
+  border:calc(var(--u)*1.5) solid #1a1a1a;box-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #000;cursor:pointer}
+
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:calc(var(--u)*6);padding:calc(var(--u)*10);background:rgba(8,22,40,.66);color:#fff;text-align:center;
+  font-size:calc(var(--u)*10)}
+.scr.on{display:flex}
+
+.logo{display:flex;flex-direction:column;line-height:.95;margin-bottom:calc(var(--u)*2)}
+.l1,.l2{font-weight:900;font-size:calc(var(--u)*32);letter-spacing:calc(var(--u)*1)}
+.l1{color:#ffd23f;text-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #b8341c,calc(var(--u)*3) calc(var(--u)*3) 0 #000}
+.l2{color:#fff;text-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #2a78c8,calc(var(--u)*3) calc(var(--u)*3) 0 #000}
+.stat{font-size:calc(var(--u)*9);color:#cde}
+.stat b{color:#ffd23f}
+.menu{display:flex;flex-direction:column;gap:calc(var(--u)*5)}
+.hint{font-size:calc(var(--u)*7.5);color:#9bb}
+.title{font-size:calc(var(--u)*14);color:#ffd23f;font-weight:bold;text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000}
+.gold{color:#ffd23f}
+.lines{display:flex;flex-direction:column;gap:calc(var(--u)*2);font-size:calc(var(--u)*10);margin-bottom:calc(var(--u)*2)}
+
+.btn{font:inherit;font-weight:bold;font-size:calc(var(--u)*10);width:calc(var(--u)*160);
+  padding:calc(var(--u)*5) calc(var(--u)*4);color:#1a1a1a;background:#ffd23f;
+  border:calc(var(--u)*1.5) solid #1a1a1a;border-radius:0;
+  box-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #000;cursor:pointer;text-transform:uppercase}
+.btn.alt{background:#6ad6ff}
+.btn.small{width:auto;padding:calc(var(--u)*3) calc(var(--u)*8);font-size:calc(var(--u)*9)}
+.btn:active,.tog:active,.lang:active,.card:active,#btn-pause:active{transform:translate(calc(var(--u)*1.5),calc(var(--u)*1.5));box-shadow:none}
+
+.row{display:flex;justify-content:space-between;align-items:center;width:calc(var(--u)*195);font-size:calc(var(--u)*10)}
+.tog{font:inherit;font-weight:bold;font-size:calc(var(--u)*9);min-width:calc(var(--u)*56);
+  padding:calc(var(--u)*3);color:#1a1a1a;background:#7dff7d;border:calc(var(--u)*1.5) solid #1a1a1a;
+  box-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #000;cursor:pointer}
+.tog.off{background:#9a9a9a}
+
+.lang-list{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*4);width:calc(var(--u)*195)}
+.lang{font:inherit;font-size:calc(var(--u)*9);padding:calc(var(--u)*4);color:#fff;background:#2b4766;
+  border:calc(var(--u)*1) solid #6ad6ff;cursor:pointer}
+.lang.sel{background:#6ad6ff;color:#102030;font-weight:bold}
+
+.scroll{display:flex;flex-direction:column;gap:calc(var(--u)*4);max-height:calc(var(--u)*210);overflow-y:auto;
+  touch-action:pan-y;padding:calc(var(--u)*2)}
+.card{display:flex;align-items:center;gap:calc(var(--u)*6);width:calc(var(--u)*200);text-align:left;font:inherit;
+  font-size:calc(var(--u)*9);padding:calc(var(--u)*4);color:#fff;background:#1f3a56;
+  border:calc(var(--u)*1.5) solid #6ad6ff;cursor:pointer}
+.card.lock{opacity:.5;border-color:#667;cursor:default}
+.card .sw{flex:none;width:calc(var(--u)*16);height:calc(var(--u)*16);border:calc(var(--u)*2) solid}
+.card .ct{display:flex;flex-direction:column;gap:calc(var(--u)*1)}
+.card small{font-size:calc(var(--u)*7.5);color:#cde}
+.lbrow{display:flex;justify-content:space-between;width:calc(var(--u)*200);font-size:calc(var(--u)*9);
+  padding:calc(var(--u)*2) calc(var(--u)*4);gap:calc(var(--u)*6)}
+.lbrow span:nth-child(2){flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow.me{background:rgba(255,210,63,.2);color:#ffd23f}
+
+#scr-map{background:transparent;justify-content:space-between;align-items:stretch;pointer-events:none;padding:calc(var(--u)*6)}
+#scr-map .btn{pointer-events:auto}
+.maptop{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(var(--u)*6)}
+#map-info,#map-hint{font-size:calc(var(--u)*8.5);font-weight:bold;color:#fff;text-align:right;
+  text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000}
+#map-hint{text-align:center;font-weight:normal;color:#fff}
