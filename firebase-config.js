@@ -6,5 +6,5 @@
   Без слеша в кінці. Якщо залишити порожнім, гра працює без Firebase (лише на телефоні).
 */
 window.FIREBASE_CONFIG = {
-  databaseURL: ""
+  databaseURL: "https://city-bloxx-default-rtdb.europe-west1.firebasedatabase.app/"
 };
