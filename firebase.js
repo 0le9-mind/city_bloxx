@@ -1,40 +1,32 @@
-/* City Bloxx — Firebase (Firestore) з м'яким fallback: якщо конфіг порожній або немає мережі — гра працює локально */
+/* City Bloxx — Firebase Realtime Database через REST (без SDK, потрібне лише посилання на базу).
+   Якщо посилання порожнє або немає мережі — гра працює локально. */
 (function () {
   'use strict';
 
   var cfg = window.FIREBASE_CONFIG || {};
-  var V = '10.12.2';
-  var C = { enabled: !!(cfg.apiKey && cfg.projectId), online: false, db: null, _ready: null };
+  var URL = String(cfg.databaseURL || '').trim().replace(/\/+$/, '');
+  var C = { enabled: /^https:\/\//.test(URL), online: false, _ready: null };
 
-  function loadScript(src) {
-    return new Promise(function (res, rej) {
-      var s = document.createElement('script');
-      s.src = src; s.onload = res;
-      s.onerror = function () { rej(new Error('load ' + src)); };
-      document.head.appendChild(s);
-    });
-  }
-
-  function timeout(p, ms) {
-    return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
+  function req(path, opt, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 8000);
+    opt = opt || {};
+    if (ctl) opt.signal = ctl.signal;
+    return fetch(URL + path, opt).then(function (r) {
+      clearTimeout(tm);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }, function (e) { clearTimeout(tm); throw e; });
   }
 
   C.init = function () {
     if (!C.enabled) return Promise.resolve(false);
     if (C._ready) return C._ready;
-    C._ready = timeout((async function () {
-      if (!window.firebase) {
-        await loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js');
-        await loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore-compat.js');
-      }
-      if (!firebase.apps.length) firebase.initializeApp(cfg);
-      C.db = firebase.firestore();
-      C.online = true;
-      return true;
-    })(), 8000).catch(function (e) {
+    C._ready = req('/.json?shallow=true').then(function () {
+      C.online = true; return true;
+    }).catch(function (e) {
       console.warn('[Firebase] недоступний:', e && e.message);
-      C._ready = null; C.online = false;
-      return false;
+      C._ready = null; C.online = false; return false;
     });
     return C._ready;
   };
@@ -42,31 +34,32 @@
   C.savePlayer = async function (id, data) {
     if (!(await C.init())) return false;
     try {
-      var d = Object.assign({}, data, { updated: firebase.firestore.FieldValue.serverTimestamp() });
-      await timeout(C.db.collection('players').doc(id).set(d, { merge: true }), 8000);
+      data.updated = Date.now();
+      await req('/players/' + encodeURIComponent(id) + '.json', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      });
       return true;
     } catch (e) { console.warn('[Firebase] save:', e && e.message); return false; }
   };
 
   C.loadPlayer = async function (id) {
     if (!(await C.init())) return null;
-    try {
-      var s = await timeout(C.db.collection('players').doc(id).get(), 8000);
-      return s.exists ? s.data() : null;
-    } catch (e) { console.warn('[Firebase] load:', e && e.message); return null; }
+    try { return await req('/players/' + encodeURIComponent(id) + '.json'); }
+    catch (e) { console.warn('[Firebase] load:', e && e.message); return null; }
   };
 
   // повертає масив або null при помилці
   C.top = async function (n) {
     if (!(await C.init())) return null;
     try {
-      var q = await timeout(C.db.collection('players').orderBy('best', 'desc').limit(n || 20).get(), 8000);
+      var all = await req('/players.json');
       var out = [];
-      q.forEach(function (doc) {
-        var d = doc.data();
-        if ((d.best | 0) > 0) out.push({ id: doc.id, name: String(d.name || '???').slice(0, 24), best: d.best | 0, bestH: d.bestH | 0 });
-      });
-      return out;
+      for (var k in (all || {})) {
+        var d = all[k];
+        if (d && (d.best | 0) > 0) out.push({ id: k, name: String(d.name || '???').slice(0, 24), best: d.best | 0, bestH: d.bestH | 0 });
+      }
+      out.sort(function (a, b) { return b.best - a.best; });
+      return out.slice(0, n || 20);
     } catch (e) { console.warn('[Firebase] top:', e && e.message); return null; }
   };
 

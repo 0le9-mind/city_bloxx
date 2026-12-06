@@ -11,8 +11,8 @@ style.css            — ретро-стиль, масштабування пі�
 game.js              — гра, режими, місто, меню
 audio.js             — синтезатор звуків і мелодія (Web Audio)
 i18n.js              — переклади: uk (за замовчуванням), en, es, de, fr, pt
-firebase-config.js   — СЮДИ вставляєш ключі Firebase
-firebase.js          — Firestore + запасний варіант localStorage
+firebase-config.js   — СЮДИ вставляєш посилання на базу
+firebase.js          — Realtime Database (REST) + запасний варіант localStorage
 README.md            — ця інструкція (на сайт заливати не обов'язково)
 ```
 
@@ -35,42 +35,41 @@ README.md            — ця інструкція (на сайт заливат
 Відкрий `index.html` у браузері (краще через локальний сервер: `python -m http.server`).
 Поза Telegram гра працює так само, лише без даних користувача. Space/Enter скидає поверх на комп'ютері.
 
-## Крок 2. Firebase (за бажанням, гра працює і без нього)
+## Крок 2. Firebase Realtime Database (за бажанням, гра працює і без нього)
 
-1. <https://console.firebase.google.com> → **Add project**.
-2. **Build → Firestore Database → Create database** (режим production, найближчий регіон).
-3. **Project settings → General → Your apps → Web (`</>`)** → зареєструй застосунок → скопіюй об'єкт `firebaseConfig`.
-4. Встав значення у `firebase-config.js` (`apiKey`, `projectId` тощо).
-5. **Firestore → Rules** → встав і натисни **Publish**:
+1. <https://console.firebase.google.com> → відкрий свій проєкт (або **Add project**).
+2. **Build → Realtime Database → Create Database** → обери регіон → режим **test mode**.
+3. Відкрий вкладку **Rules** і зроби так, потім **Publish**:
 
 ```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{db}/documents {
-    match /players/{id} {
-      allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(
-            ['name','best','bestH','stars','city','buildings','updated'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 32
-        && request.resource.data.best is int && request.resource.data.best >= 0
-        && request.resource.data.best <= 1000000
-        && request.resource.data.bestH is int && request.resource.data.bestH <= 1000
-        && request.resource.data.stars is int && request.resource.data.stars <= 1000000
-        && request.resource.data.city is list && request.resource.data.city.size() <= 60;
-      allow delete: if false;
-    }
+{
+  "rules": {
+    ".read": true,
+    ".write": true
   }
 }
 ```
 
-Що зберігається: документ `players/tg_<id>` з полями `name`, `best`, `bestH`, `stars`, `city`, `buildings`.
-Лідерборд читає топ-20 за `best`.
+4. Вгорі вкладки **Data** скопіюй посилання на базу. Воно виглядає так:
+   `https://мій-проєкт-default-rtdb.europe-west1.firebasedatabase.app`
+5. Відкрий `firebase-config.js` і встав його між лапки в єдиному рядку:
 
-**Важливо про безпеку.** Мініап не перевіряє підпис Telegram (`initData`), тому технічно
-вправний користувач може записати собі фальшивий рекорд. Правила вище лише обмежують розмір і формат даних.
-Для чесного рейтингу потрібна перевірка `initData` на сервері (наприклад, Cloud Function), а це вже окрема робота.
+```js
+window.FIREBASE_CONFIG = {
+  databaseURL: "https://мій-проєкт-default-rtdb.europe-west1.firebasedatabase.app"
+};
+```
 
-Якщо Firebase не налаштований або немає мережі, гра мовчки працює з `localStorage`,
+Більше нічого вставляти не треба: ніяких ключів чи `apiKey`.
+
+Що зберігається: `players/tg_<id>` з полями `name`, `best`, `bestH`, `stars`, `city`, `buildings`.
+Лідерборд читає всіх гравців і показує топ-20 за `best`.
+
+**Про безпеку.** З правилами `true` будь-хто, хто знає посилання, може читати й змінювати базу,
+зокрема записати собі фальшивий рекорд. Для особистої гри з друзями це нормально.
+Для чесного рейтингу потрібна перевірка Telegram `initData` на сервері.
+
+Якщо посилання порожнє або немає мережі, гра працює з `localStorage`,
 а лідерборд показує твої найкращі результати.
 
 ## Крок 3. GitHub Pages

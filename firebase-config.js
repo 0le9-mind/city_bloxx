@@ -1,16 +1,10 @@
 /*
-  ====== FIREBASE КОНФІГ ======
-  Встав сюди дані свого Web App з Firebase Console:
-  Project settings → General → Your apps → Web app → "SDK setup and configuration" → Config.
-
-  Поки apiKey / projectId порожні, гра працює без Firebase (лише localStorage).
-  Ці значення НЕ є секретом — безпеку забезпечують правила Firestore (див. README.md).
+  ====== FIREBASE (Realtime Database) ======
+  Встав СЮДИ лише одне: посилання на свою базу між лапками.
+  Воно є у Firebase Console → Build → Realtime Database → угорі сторінки, наприклад:
+    https://мій-проєкт-default-rtdb.europe-west1.firebasedatabase.app
+  Без слеша в кінці. Якщо залишити порожнім, гра працює без Firebase (лише на телефоні).
 */
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  databaseURL: ""
 };
