@@ -10,17 +10,17 @@
   // ---------------------------------------------------------------- константи
   var W = 240, H = 320;
   var cv = $('#cv'), ctx = cv.getContext('2d'), phone = $('#phone');
-  var FH = 14, BASEW = 64, PIVOT_Y = -8, ROPE = 100, GRAV = 1100;
-  var BASE = { x: 0, w: 96 };
+  var FH = 46, BASEW = 76, PIVOT_Y = -8, ROPE = 90, GRAV = 1100;
+  var BASE = { x: 0, w: 120 };
 
   // needH — скільки поверхів у режимі на рекорд відкривають тип; needS — зірок у режимі міста
   var TYPES = [
-    { id: 'house',     floors: 5,  needH: 0,  needS: 0,   wall: '#c8553d', dark: '#8f3a2a', light: '#e8806a', win: '#8fd3ff', roof: '#5a2a22' },
-    { id: 'apartment', floors: 7,  needH: 5,  needS: 8,   wall: '#e6d79a', dark: '#b3a468', light: '#f6ecc0', win: '#5aa2e6', roof: '#7a6a3a' },
-    { id: 'office',    floors: 9,  needH: 10, needS: 22,  wall: '#7f9cbf', dark: '#566f8f', light: '#a9c3e0', win: '#d9f1ff', roof: '#3e5470' },
-    { id: 'shop',      floors: 8,  needH: 15, needS: 45,  wall: '#e08a2e', dark: '#a8601a', light: '#f5b25c', win: '#fff3a8', roof: '#7a3f12' },
-    { id: 'hotel',     floors: 11, needH: 20, needS: 80,  wall: '#b469b0', dark: '#7d3e7a', light: '#d79ad3', win: '#ffe36e', roof: '#4a2048' },
-    { id: 'tower',     floors: 14, needH: 30, needS: 130, wall: '#46566b', dark: '#2a3544', light: '#6d819b', win: '#5ef0ff', roof: '#1d2530' }
+    { id: 'house',     floors: 5,  needH: 0,  needS: 0,   wall: '#d9473b', dark: '#9c2a24', light: '#f27a63', win: '#8fd0ff', frame: '#5a1c18', roof: '#7a2a22', style: 'arch' },
+    { id: 'apartment', floors: 7,  needH: 5,  needS: 8,   wall: '#4fae4a', dark: '#2f7a30', light: '#86d878', win: '#a8e0ff', frame: '#1d4a1e', roof: '#2f6a2e', style: 'square' },
+    { id: 'office',    floors: 9,  needH: 10, needS: 22,  wall: '#f09a2c', dark: '#b4670f', light: '#ffc766', win: '#9fd8ff', frame: '#6a3a08', roof: '#8a4c10', style: 'grid' },
+    { id: 'shop',      floors: 8,  needH: 15, needS: 45,  wall: '#c93a34', dark: '#8c211d', light: '#ee6a5c', win: '#bfe6ff', frame: '#4a1210', roof: '#6a1d1a', style: 'shop' },
+    { id: 'hotel',     floors: 11, needH: 20, needS: 80,  wall: '#3f9a5a', dark: '#25683b', light: '#78cf92', win: '#ffe58a', frame: '#16421f', roof: '#215a33', style: 'hotel' },
+    { id: 'tower',     floors: 14, needH: 30, needS: 130, wall: '#e8801f', dark: '#a8530c', light: '#ffb35c', win: '#c4ecff', frame: '#5e3006', roof: '#7a420c', style: 'tower' }
   ];
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -135,7 +135,7 @@
     }
     vh = Math.max(200, vh - top - bot);
     var s = vw / W, h = vh / s;
-    if (h > 440) { h = 440; s = Math.min(s, vh / h); }
+    if (h > 540) { h = 540; s = Math.min(s, vh / h); }
     if (h < 280) { s = vh / 280; h = 280; }
     H = Math.round(h);
     if (cv.width !== W) cv.width = W;
@@ -148,70 +148,98 @@
     document.body.style.paddingBottom = bot + 'px';
   }
 
-  // ---------------------------------------------------------------- малювання будівель
+// ---------------------------------------------------------------- малювання будівель
+  function drawWin(c, x, y, w, h, T, k) {
+    var sd = T.style;
+    c.fillStyle = T.frame; c.fillRect(x - 1, y - 1, w + 2, h + 2);
+    c.fillStyle = (sd === 'hotel' && k % 3 === 1) ? '#27506e' : T.win;
+    c.fillRect(x, y, w, h);
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x, y, w, Math.round(h * 0.3));
+    c.fillStyle = 'rgba(0,40,90,.22)'; c.fillRect(x, y + Math.round(h * 0.72), w, h - Math.round(h * 0.72));
+    c.fillStyle = T.frame;
+    if (sd === 'grid') { c.fillRect(x + Math.round(w / 3), y, 1, h); c.fillRect(x + Math.round(w * 2 / 3), y, 1, h); }
+    else c.fillRect(x + ((w / 2) | 0), y, 1, h);
+    c.fillRect(x, y + Math.round(h * 0.45), w, 1);
+    if (sd === 'arch') {
+      c.fillStyle = T.wall; c.fillRect(x - 1, y - 1, 3, 2); c.fillRect(x + w - 2, y - 1, 3, 2);
+      c.fillStyle = T.frame; c.fillRect(x, y, 2, 1); c.fillRect(x + w - 2, y, 2, 1);
+    }
+    if (sd === 'arch' || sd === 'square' || sd === 'hotel') {
+      c.fillStyle = T.light; c.fillRect(x - 2, y + h + 1, w + 4, 2);
+      c.fillStyle = T.dark; c.fillRect(x - 2, y + h + 3, w + 4, 1);
+    }
+  }
+
   function drawFloor(c, x, y, w, h, T, idx) {
-    x = Math.round(x); y = Math.round(y); w = Math.round(w);
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
     if (w < 1) return;
+    var i, k, px;
     c.fillStyle = T.wall; c.fillRect(x, y, w, h);
-    c.fillStyle = T.light; c.fillRect(x, y, w, 1); c.fillRect(x, y, 1, h);
-    c.fillStyle = T.dark; c.fillRect(x, y + h - 1, w, 1); c.fillRect(x + w - 1, y, 1, h);
-    var ww = Math.max(3, Math.round(h * 0.42)), wh = Math.max(3, Math.round(h * 0.42));
-    var gap = ww + Math.max(3, Math.round(h * 0.4)), wy = y + Math.round(h * 0.3), px, k = 0, yy;
-    switch (T.id) {
-      case 'office':
-        c.fillStyle = T.win; c.fillRect(x + 2, wy - 1, Math.max(1, w - 4), wh + 1);
-        c.fillStyle = T.dark;
-        for (px = x + 2 + gap; px < x + w - 3; px += gap) c.fillRect(px, wy - 1, 1, wh + 1);
-        break;
-      case 'shop':
-        for (px = x + 1; px < x + w - 1; px += 3) {
-          c.fillStyle = (((px - x) / 3) | 0) % 2 ? '#fff' : '#d83a3a';
-          c.fillRect(px, y + 1, Math.min(3, x + w - 1 - px), 3);
-        }
-        c.fillStyle = T.win;
-        for (px = x + 3; px + ww <= x + w - 3; px += gap + 2) c.fillRect(px, y + 5, ww + 2, Math.max(2, h - 8));
-        break;
-      case 'tower':
-        c.fillStyle = T.win;
-        for (px = x + 2; px + 2 <= x + w - 2; px += 4)
-          for (yy = y + 2; yy + 2 <= y + h - 2; yy += 4) c.fillRect(px, yy, 2, 2);
-        break;
-      case 'hotel':
-        for (px = x + 3; px + ww <= x + w - 3; px += gap) {
-          c.fillStyle = ((idx + k) % 3 === 0) ? T.dark : T.win; c.fillRect(px, wy, ww, wh); k++;
-        }
-        break;
-      case 'apartment':
-        for (px = x + 3; px + ww <= x + w - 3; px += gap) {
-          c.fillStyle = T.win; c.fillRect(px, wy, ww, wh);
-          c.fillStyle = T.dark; c.fillRect(px - 1, wy + wh, ww + 2, 1);
-        }
-        break;
-      default:
-        for (px = x + 3; px + ww <= x + w - 3; px += gap) {
-          c.fillStyle = T.win; c.fillRect(px, wy, ww, wh);
-          c.fillStyle = T.light; c.fillRect(px + ((ww / 2) | 0), wy, 1, wh); c.fillRect(px, wy + ((wh / 2) | 0), ww, 1);
-        }
+    if (h < 30) { // маленька версія для панорами міста
+      c.fillStyle = T.light; c.fillRect(x, y, w, 1); c.fillRect(x, y, 1, h);
+      c.fillStyle = T.dark; c.fillRect(x, y + h - 1, w, 1); c.fillRect(x + w - 1, y, 1, h);
+      var mw = Math.max(3, Math.round(h * 0.34)), mh = Math.max(4, Math.round(h * 0.5)), mp = mw + 4;
+      var mn = Math.floor(w / mp); if (mn < 1 && w >= mw + 2) mn = 1;
+      var ms = x + Math.round((w - (mn * mp - 4)) / 2), my = y + Math.round(h * 0.25);
+      for (i = 0; i < mn; i++) {
+        c.fillStyle = T.win; c.fillRect(ms + i * mp, my, mw, mh);
+        c.fillStyle = T.frame; c.fillRect(ms + i * mp, my + mh, mw, 1);
+      }
+      return;
+    }
+    // цегляна кладка
+    c.fillStyle = 'rgba(0,0,0,.13)';
+    for (k = 0, i = y + 5; i < y + h - 4; i += 6, k++) {
+      c.fillRect(x + 1, i, w - 2, 1);
+      for (px = x + 3 + (k % 2) * 5; px < x + w - 2; px += 10) c.fillRect(px, i + 1, 1, 5);
+    }
+    // карниз, пояс і бокові грані
+    c.fillStyle = T.light; c.fillRect(x, y, w, 3); c.fillRect(x, y, 2, h);
+    c.fillStyle = T.dark; c.fillRect(x, y + 3, w, 1); c.fillRect(x, y + h - 3, w, 3); c.fillRect(x + w - 3, y, 3, h);
+    var sd = T.style, ww = 16, wh = 22, wy = y + 13;
+    if (sd === 'grid') ww = 24;
+    if (sd === 'tower') { ww = 10; wh = 14; }
+    if (sd === 'shop') {
+      wh = 20; wy = y + 15;
+      for (px = x + 2, k = 0; px < x + w - 3; px += 5, k++) {
+        c.fillStyle = k % 2 ? '#fff' : '#e23b3b';
+        c.fillRect(px, y + 5, Math.min(5, x + w - 3 - px), 7);
+      }
+      c.fillStyle = T.dark; c.fillRect(x + 2, y + 12, w - 5, 1);
+    }
+    var pitch = ww + (sd === 'tower' ? 6 : 12);
+    var n = Math.floor((w - 10 + pitch - ww) / pitch); if (n < 1 && w >= ww + 6) n = 1;
+    var sx0 = x + Math.round((w - (n * pitch - (pitch - ww))) / 2);
+    for (i = 0; i < n; i++) {
+      if (sd === 'tower') {
+        drawWin(c, sx0 + i * pitch, y + 7, ww, wh, T, idx + i);
+        drawWin(c, sx0 + i * pitch, y + 25, ww, wh, T, idx + i + 1);
+      } else drawWin(c, sx0 + i * pitch, wy, ww, wh, T, idx + i);
     }
   }
 
   function drawRoof(c, x, y, w, T) {
     x = Math.round(x); y = Math.round(y); w = Math.round(w);
+    var r, rw, mid = x + ((w / 2) | 0);
     if (T.id === 'house') {
-      for (var r = 0; r < 7; r++) {
-        var rw = w + 2 - 2 * r;
-        if (rw <= 0) break;
-        c.fillStyle = r % 2 ? T.roof : '#7a3428';
-        c.fillRect(x - 1 + r, y - 1 - r, rw, 1);
+      if (w > 30) { c.fillStyle = T.dark; c.fillRect(x + w - 14, y - 16, 5, 12); c.fillStyle = T.light; c.fillRect(x + w - 14, y - 16, 5, 1); }
+      for (r = 0; r < 10; r++) {
+        rw = w + 4 - 6 * r;
+        if (rw < 6) break;
+        c.fillStyle = r % 2 ? T.roof : T.dark;
+        c.fillRect(x - 2 + 3 * r, y - 2 - 2 * r, rw, 2);
       }
     } else if (T.id === 'tower') {
-      c.fillStyle = T.roof; c.fillRect(x + 2, y - 2, Math.max(1, w - 4), 2);
-      c.fillStyle = '#bbb'; c.fillRect(x + ((w / 2) | 0), y - 12, 1, 10);
-      c.fillStyle = '#f33'; c.fillRect(x + ((w / 2) | 0) - 1, y - 13, 3, 2);
+      c.fillStyle = T.roof; c.fillRect(x + 2, y - 3, Math.max(1, w - 4), 3);
+      c.fillStyle = '#cfd6dc'; c.fillRect(mid, y - 18, 2, 15);
+      c.fillStyle = '#f33'; c.fillRect(mid - 1, y - 20, 4, 3);
     } else {
-      c.fillStyle = T.roof; c.fillRect(x - 1, y - 2, w + 2, 2);
-      if (T.id === 'hotel') { c.fillStyle = '#ffe36e'; c.fillRect(x + ((w / 2) | 0) - 4, y - 6, 8, 4); c.fillStyle = '#4a2048'; c.fillRect(x + ((w / 2) | 0) - 3, y - 5, 6, 2); }
-      if (T.id === 'office') { c.fillStyle = '#9aa'; c.fillRect(x + w - 8, y - 5, 4, 3); }
+      c.fillStyle = T.roof; c.fillRect(x - 2, y - 4, w + 4, 4);
+      c.fillStyle = T.light; c.fillRect(x - 2, y - 4, w + 4, 1);
+      if (T.id === 'hotel') { c.fillStyle = '#ffe36e'; c.fillRect(mid - 10, y - 12, 20, 8); c.fillStyle = T.frame; c.fillRect(mid - 8, y - 10, 16, 4); }
+      else if (T.id === 'office') { c.fillStyle = '#9aa7b0'; c.fillRect(x + w - 16, y - 10, 10, 6); c.fillStyle = '#6c7780'; c.fillRect(x + w - 16, y - 5, 10, 1); }
+      else if (T.id === 'apartment') { c.fillStyle = '#8a6a4a'; c.fillRect(x + 8, y - 13, 10, 8); c.fillStyle = '#5a4430'; c.fillRect(x + 9, y - 6, 2, 2); c.fillRect(x + 15, y - 6, 2, 2); }
+      else if (T.id === 'shop') { c.fillStyle = '#fff'; c.fillRect(mid - 12, y - 11, 24, 7); c.fillStyle = '#d83a3a'; c.fillRect(mid - 10, y - 9, 20, 3); }
     }
   }
 
@@ -231,36 +259,46 @@
 
   // небо, хмари
   var clouds = [], bgStars = [], i0;
-  for (i0 = 0; i0 < 7; i0++) clouds.push({ x: rnd(0, W), y: rnd(0, 440), s: rnd(0.7, 1.5), v: rnd(2, 7) });
+  for (i0 = 0; i0 < 7; i0++) clouds.push({ x: rnd(0, W), y: rnd(0, 560), s: rnd(0.7, 1.5), v: rnd(2, 7) });
   for (i0 = 0; i0 < 30; i0++) bgStars.push({ x: rnd(0, W), y: rnd(0, 440) });
   var tNow = 0;
 
+  var skyline = [];
+  (function () {
+    var x = -20, bw;
+    while (x < W * 2) { bw = Math.round(rnd(14, 30)); skyline.push({ x: x, w: bw, h: Math.round(rnd(36, 120)) }); x += bw + Math.round(rnd(0, 4)); }
+  })();
+
+  function drawSkyline(base, off) {
+    if (base - 130 > H) return;
+    var i, b, bx, k, j;
+    for (i = 0; i < skyline.length; i++) {
+      b = skyline[i]; bx = Math.round(b.x - off);
+      if (bx > W || bx + b.w < 0) continue;
+      ctx.fillStyle = i % 2 ? '#b4d4e6' : '#c3deec';
+      ctx.fillRect(bx, Math.round(base - b.h), b.w, b.h + 80);
+      ctx.fillStyle = '#d9edf7';
+      for (k = Math.round(base - b.h) + 5; k < base - 4; k += 7)
+        for (j = bx + 3; j < bx + b.w - 3; j += 6) ctx.fillRect(j, k, 2, 3);
+    }
+  }
+
   function drawSky(top, bot, prog, camY, dt) {
-    var n = 12, i;
+    var n = 14, i;
     for (i = 0; i < n; i++) {
       ctx.fillStyle = mix(top, bot, i / (n - 1));
       ctx.fillRect(0, Math.floor(i * H / n), W, Math.ceil(H / n) + 1);
     }
-    if (prog > 0.4) {
-      ctx.globalAlpha = Math.min(1, (prog - 0.4) * 2);
-      ctx.fillStyle = '#fff';
-      for (i = 0; i < bgStars.length; i++) {
-        var yy = (bgStars[i].y + camY * 0.1) % H;
-        ctx.fillRect(Math.round(bgStars[i].x), Math.round(yy), 1, 1);
-      }
-      ctx.globalAlpha = 1;
-    }
-    ctx.globalAlpha = 1 - prog * 0.7;
-    ctx.fillStyle = '#fff';
     for (i = 0; i < clouds.length; i++) {
       var c = clouds[i];
-      c.x += c.v * dt; if (c.x > W + 40) c.x = -40;
-      var cy = Math.round(((c.y + camY * 0.25) % (H + 40)) - 20), cx = Math.round(c.x), s = c.s;
-      ctx.fillRect(cx, cy + Math.round(4 * s), Math.round(26 * s), Math.round(6 * s));
-      ctx.fillRect(cx + Math.round(4 * s), cy, Math.round(14 * s), Math.round(8 * s));
-      ctx.fillRect(cx + Math.round(12 * s), cy + Math.round(2 * s), Math.round(12 * s), Math.round(8 * s));
+      c.x += c.v * dt; if (c.x > W + 50) c.x = -50;
+      var cy = Math.round(((c.y + camY * 0.25) % (H + 60)) - 30), cx = Math.round(c.x), s = c.s * 1.3;
+      ctx.fillStyle = '#d2eaf6'; ctx.fillRect(cx + Math.round(2 * s), cy + Math.round(9 * s), Math.round(26 * s), Math.round(3 * s));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(cx, cy + Math.round(4 * s), Math.round(30 * s), Math.round(7 * s));
+      ctx.fillRect(cx + Math.round(5 * s), cy, Math.round(14 * s), Math.round(9 * s));
+      ctx.fillRect(cx + Math.round(14 * s), cy + Math.round(2 * s), Math.round(13 * s), Math.round(8 * s));
     }
-    ctx.globalAlpha = 1;
   }
 
   // ---------------------------------------------------------------- гра
@@ -308,7 +346,7 @@
   function addParts(g, x, wy, n, type) {
     for (var i = 0; i < n; i++) {
       g.parts.push({
-        x: x + rnd(-10, 10), wy: wy, vx: rnd(-50, 50) * (type === 'star' ? 1.6 : 1),
+        x: x + rnd(-18, 18), wy: wy, vx: rnd(-50, 50) * (type === 'star' ? 1.6 : 1),
         vy: rnd(40, type === 'star' ? 170 : 90), life: rnd(0.5, 0.9), type: type,
         col: type === 'star' ? (Math.random() < 0.5 ? '#ffd23f' : '#fff6a0') : '#d8d0c0'
       });
@@ -321,9 +359,9 @@
     var pl = prev.x - prev.w / 2, pr = prev.x + prev.w / 2;
     var l = Math.max(bx - half, pl), r = Math.min(bx + half, pr), ov = r - l, off = bx - prev.x;
     g.drop = null;
-    if (ov < 8) { doMiss(bx, bw, d.tier, off, n * FH); return; }
+    if (ov < 12) { doMiss(bx, bw, d.tier, off, n * FH); return; }
 
-    var perfect = Math.abs(off) <= 3, nx, nw;
+    var perfect = Math.abs(off) <= 4, nx, nw;
     var inside = bx - half >= pl - 0.01 && bx + half <= pr + 0.01;
     if (perfect) { nx = prev.x; nw = bw; }
     else if (inside) { nx = bx; nw = bw; }
@@ -338,7 +376,7 @@
 
     if (perfect) {
       g.combo++; g.perfects++;
-      if (g.combo >= 2) g.curW = Math.min(BASEW, nw + 4);
+      if (g.combo >= 2) g.curW = Math.min(BASEW, nw + 5);
     } else g.combo = 0;
     if (g.combo > g.maxCombo) g.maxCombo = g.combo;
 
@@ -461,13 +499,13 @@
     g.shake = Math.max(0, g.shake - dt * 14);
     var n = g.floors.length, prev = n ? g.floors[n - 1] : BASE;
     g.camX += (prev.x - g.camX) * Math.min(1, dt * 4);
-    var ground = H - 34, topT = H * 0.58;
+    var ground = H - 34, topT = H * 0.66;
     var camYT = Math.max(0, topT - (ground - n * FH));
     g.camY += (camYT - g.camY) * Math.min(1, dt * 3);
 
     if (g.state === 'ready') {
       g.appear = Math.min(1, g.appear + dt * 4);
-      var amp = Math.min(84, 50 + n * 1.2);
+      var amp = Math.min(80, 48 + n * 1.5);
       var per = g.mode === 'city' ? Math.max(1.5, 2.5 - n * 0.04) : Math.max(1.05, 2.3 - n * 0.03);
       g.ph += Math.PI * 2 / per * dt;
       g.swing = Math.sin(g.ph) * amp;
@@ -508,16 +546,17 @@
 
   function drawGame(dt) {
     var g = G, i, n = g.floors.length, ground = H - 34;
-    var prog = g.mode === 'record' ? Math.min(1, n / 40) : 0;
+    var prog = 0;
     ctx.save();
     if (g.shake > 0) ctx.translate(Math.round(rnd(-g.shake, g.shake) * 0.5), Math.round(rnd(-g.shake, g.shake) * 0.5));
-    drawSky(mix('#5ec1f2', '#101a4a', prog), mix('#c9efff', '#3a4f8f', prog), prog, g.camY, dt);
+    drawSky('#6fc8f5', '#e4f6ff', 0, g.camY, dt);
 
     var gy = Math.round(ground + g.camY);
     var prev = n ? g.floors[n - 1] : BASE;
     function sx(wx) { return Math.round(W / 2 + wx - g.camX); }
     function sy(wy) { return Math.round(ground + g.camY - wy); }
 
+    drawSkyline(ground + g.camY * 0.6, g.camX * 0.25);
     if (gy < H) {
       ctx.fillStyle = '#7a4b26'; ctx.fillRect(0, gy, W, H - gy + 1);
       ctx.fillStyle = '#3fae3f'; ctx.fillRect(0, gy, W, 4);
@@ -566,7 +605,7 @@
       ctx.fillStyle = '#4a3a22'; ctx.fillRect(pvx - 4, 3, 8, 3);
       ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(pvx + 0.5, 6); ctx.lineTo(bcx + 0.5, by); ctx.stroke();
-      ctx.fillStyle = '#2a2018'; ctx.fillRect(bcx - 2, by - 3, 5, 3);
+      ctx.fillStyle = '#2a2018'; ctx.fillRect(bcx - 3, by - 6, 7, 6); ctx.fillStyle = '#e0b020'; ctx.fillRect(bcx - 1, by - 5, 3, 2);
       drawFloor(ctx, bcx - g.curW / 2, by, g.curW, FH, TYPES[tierOf(g, n)], n);
     } else if (g.state === 'drop' && g.drop) {
       var dr = g.drop;
@@ -609,14 +648,14 @@
   }
 
   // ---------------------------------------------------------------- місто
-  var PLOT = 44, CX0 = 14, CH = 9, CBW = 34;
+  var PLOT = 50, CX0 = 14, CH = 12, CBW = 40;
   var camCity = 0, drag = null;
   function cityMaxCam() { return Math.max(0, CX0 * 2 + Math.max(st.city.length + 1, 5) * PLOT - W); }
   function centerCity() { camCity = clamp(CX0 + st.city.length * PLOT - W / 2 + PLOT / 2, 0, cityMaxCam()); }
 
   function drawCity(dt) {
     var gy = H - 52, i, x;
-    drawSky('#5ec1f2', '#d6f3ff', 0, 0, dt);
+    drawSky('#6fc8f5', '#e4f6ff', 0, 0, dt);
     // пагорби
     for (x = 0; x < W; x += 4) {
       var h1 = 22 + 10 * Math.sin((x + camCity * 0.3) / 38) + 6 * Math.sin((x + camCity * 0.3) / 15);
