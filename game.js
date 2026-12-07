@@ -13,15 +13,16 @@
   var FH = 46, BASEW = 76, PIVOT_Y = -8, ROPE = 90, GRAV = 1100;
   var BASE = { x: 0, w: 120 };
 
-  // needH — скільки поверхів у режимі на рекорд відкривають тип; needS — зірок у режимі міста
+  // Режим міста: наступний колір відкривається після того, як збудуєш будинок попереднього.
   var TYPES = [
-    { id: 'house',     floors: 5,  needH: 0,  needS: 0,   wall: '#d9473b', dark: '#9c2a24', light: '#f27a63', win: '#8fd0ff', frame: '#5a1c18', roof: '#7a2a22', style: 'arch' },
-    { id: 'apartment', floors: 7,  needH: 5,  needS: 8,   wall: '#4fae4a', dark: '#2f7a30', light: '#86d878', win: '#a8e0ff', frame: '#1d4a1e', roof: '#2f6a2e', style: 'square' },
-    { id: 'office',    floors: 9,  needH: 10, needS: 22,  wall: '#f09a2c', dark: '#b4670f', light: '#ffc766', win: '#9fd8ff', frame: '#6a3a08', roof: '#8a4c10', style: 'grid' },
-    { id: 'shop',      floors: 8,  needH: 15, needS: 45,  wall: '#c93a34', dark: '#8c211d', light: '#ee6a5c', win: '#bfe6ff', frame: '#4a1210', roof: '#6a1d1a', style: 'shop' },
-    { id: 'hotel',     floors: 11, needH: 20, needS: 80,  wall: '#3f9a5a', dark: '#25683b', light: '#78cf92', win: '#ffe58a', frame: '#16421f', roof: '#215a33', style: 'hotel' },
-    { id: 'tower',     floors: 14, needH: 30, needS: 130, wall: '#e8801f', dark: '#a8530c', light: '#ffb35c', win: '#c4ecff', frame: '#5e3006', roof: '#7a420c', style: 'tower' }
+    { id: 'blue',   floors: 5,  wall: '#6fb8ec', dark: '#3f86bd', light: '#a9dcf8', win: '#ffe9a0', frame: '#1f4a70', roof: '#2f6a9a', style: 'square' },
+    { id: 'red',    floors: 7,  wall: '#d9473b', dark: '#9c2a24', light: '#f27a63', win: '#8fd0ff', frame: '#5a1c18', roof: '#7a2a22', style: 'arch' },
+    { id: 'green',  floors: 9,  wall: '#4fae4a', dark: '#2f7a30', light: '#86d878', win: '#a8e0ff', frame: '#1d4a1e', roof: '#2f6a2e', style: 'grid' },
+    { id: 'orange', floors: 11, wall: '#f09a2c', dark: '#b4670f', light: '#ffc766', win: '#9fd8ff', frame: '#6a3a08', roof: '#8a4c10', style: 'tower' }
   ];
+  // суцільний помаранчевий блок режиму «на рекорд»
+  var REC = { id: 'rec', wall: '#f09a2c', dark: '#b4670f', light: '#ffc766', win: '#9fd8ff', frame: '#6a3a08', roof: '#8a4c10', style: 'square' };
+  function TY(i) { return i === 'rec' ? REC : (TYPES[i] || TYPES[0]); }
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -32,9 +33,9 @@
   }
 
   // ---------------------------------------------------------------- стан гравця
-  var KEY = 'cb_state_v1';
+  var KEY = 'cb_state_v2';
   function def() {
-    return { v: 1, best: 0, bestH: 0, stars: 0, city: [], unl: [true, false, false, false, false, false],
+    return { v: 1, best: 0, bestH: 0, stars: 0, city: [], unl: [true, false, false, false],
       hist: [], settings: { sound: true, vibe: true, lang: 'uk' } };
   }
   function load() {
@@ -71,7 +72,7 @@
   function cloudPayload() {
     return {
       name: pname, best: st.best | 0, bestH: st.bestH | 0, stars: st.stars | 0,
-      city: st.city.slice(0, 60).map(function (c) { return c[0] * 100 + c[1]; }),
+      city2: st.city.slice(0, 60).map(function (c) { return c[0] * 1000 + c[1] * 10 + (c[2] ? 1 : 0); }),
       buildings: st.city.length
     };
   }
@@ -93,20 +94,24 @@
     if ((d.best | 0) > st.best) { st.best = d.best | 0; ch = true; }
     if ((d.bestH | 0) > st.bestH) { st.bestH = d.bestH | 0; ch = true; }
     if ((d.stars | 0) > st.stars) { st.stars = d.stars | 0; ch = true; }
-    if (Array.isArray(d.city) && d.city.length > st.city.length) {
-      st.city = d.city.map(function (n) { return [Math.floor(n / 100), n % 100]; });
+    if (Array.isArray(d.city2) && d.city2.length > st.city.length) {
+      st.city = d.city2.map(function (n) { return [Math.floor(n / 1000), Math.floor(n / 10) % 100, n % 10]; });
       ch = true;
     }
-    checkUnlocks(0);
+    syncUnl();
     save();
   }
 
-  function checkUnlocks(h) {
-    var out = [], bh = Math.max(st.bestH, h || 0);
-    for (var i = 1; i < TYPES.length; i++) {
-      if (!st.unl[i] && (bh >= TYPES[i].needH || st.stars >= TYPES[i].needS)) { st.unl[i] = true; out.push(i); }
-    }
-    return out;
+  // відкриває наступний колір після збудованого будинку; повертає його номер або -1
+  function unlockAfter(type) {
+    var nx = type + 1;
+    if (nx < TYPES.length && !st.unl[nx]) { st.unl[nx] = true; return nx; }
+    return -1;
+  }
+  function syncUnl() {
+    var mx = -1, i;
+    st.city.forEach(function (c) { if (c[0] > mx) mx = c[0]; });
+    for (i = 0; i <= mx + 1 && i < TYPES.length; i++) st.unl[i] = true;
   }
 
   // ---------------------------------------------------------------- вібрація
@@ -218,29 +223,32 @@
     }
   }
 
-  function drawRoof(c, x, y, w, T) {
+  function drawRoof(c, x, y, w, T, gold) {
     x = Math.round(x); y = Math.round(y); w = Math.round(w);
-    var r, rw, mid = x + ((w / 2) | 0);
-    if (T.id === 'house') {
+    if (gold) T = Object.assign({}, T, { roof: '#d9a514', dark: '#a8780a', light: '#ffe680' });
+    var r, rw, mid = x + ((w / 2) | 0), sd = T.style, top = 6;
+    if (sd === 'arch') {
       if (w > 30) { c.fillStyle = T.dark; c.fillRect(x + w - 14, y - 16, 5, 12); c.fillStyle = T.light; c.fillRect(x + w - 14, y - 16, 5, 1); }
       for (r = 0; r < 10; r++) {
         rw = w + 4 - 6 * r;
         if (rw < 6) break;
         c.fillStyle = r % 2 ? T.roof : T.dark;
         c.fillRect(x - 2 + 3 * r, y - 2 - 2 * r, rw, 2);
+        top = 2 + 2 * r + 2;
       }
-    } else if (T.id === 'tower') {
+    } else if (sd === 'tower') {
       c.fillStyle = T.roof; c.fillRect(x + 2, y - 3, Math.max(1, w - 4), 3);
-      c.fillStyle = '#cfd6dc'; c.fillRect(mid, y - 18, 2, 15);
+      c.fillStyle = gold ? '#ffe680' : '#cfd6dc'; c.fillRect(mid, y - 18, 2, 15);
       c.fillStyle = '#f33'; c.fillRect(mid - 1, y - 20, 4, 3);
+      top = 22;
     } else {
       c.fillStyle = T.roof; c.fillRect(x - 2, y - 4, w + 4, 4);
       c.fillStyle = T.light; c.fillRect(x - 2, y - 4, w + 4, 1);
-      if (T.id === 'hotel') { c.fillStyle = '#ffe36e'; c.fillRect(mid - 10, y - 12, 20, 8); c.fillStyle = T.frame; c.fillRect(mid - 8, y - 10, 16, 4); }
-      else if (T.id === 'office') { c.fillStyle = '#9aa7b0'; c.fillRect(x + w - 16, y - 10, 10, 6); c.fillStyle = '#6c7780'; c.fillRect(x + w - 16, y - 5, 10, 1); }
-      else if (T.id === 'apartment') { c.fillStyle = '#8a6a4a'; c.fillRect(x + 8, y - 13, 10, 8); c.fillStyle = '#5a4430'; c.fillRect(x + 9, y - 6, 2, 2); c.fillRect(x + 15, y - 6, 2, 2); }
-      else if (T.id === 'shop') { c.fillStyle = '#fff'; c.fillRect(mid - 12, y - 11, 24, 7); c.fillStyle = '#d83a3a'; c.fillRect(mid - 10, y - 9, 20, 3); }
+      if (sd === 'grid') { c.fillStyle = '#9aa7b0'; c.fillRect(x + w - 16, y - 10, 10, 6); c.fillStyle = '#6c7780'; c.fillRect(x + w - 16, y - 5, 10, 1); }
+      else { c.fillStyle = '#8a6a4a'; c.fillRect(x + 8, y - 13, 10, 8); c.fillStyle = '#5a4430'; c.fillRect(x + 9, y - 6, 2, 2); c.fillRect(x + 15, y - 6, 2, 2); }
+      top = 14;
     }
+    if (gold) drawStar(mid, y - top - 6, '#ffd23f', 2);
   }
 
   var STAR = ['..#..', '.###.', '#####', '.###.', '.#.#.'];
@@ -304,12 +312,7 @@
   // ---------------------------------------------------------------- гра
   var view = 'menu', G = null, paused = false;
 
-  function tierOf(g, i) {
-    if (g.mode === 'city') return g.type;
-    var tr = 0;
-    for (var k = 0; k < TYPES.length; k++) if (i >= TYPES[k].needH) tr = k;
-    return tr;
-  }
+  function tierOf(g) { return g.mode === 'city' ? g.type : 'rec'; }
 
   function show(id) {
     $$('.scr').forEach(function (s) { s.classList.remove('on'); });
@@ -323,7 +326,7 @@
     $('#btn-pause').classList.remove('hidden');
     G = {
       mode: mode, type: type, floors: [], curW: BASEW, combo: 0, maxCombo: 0, score: 0, perfects: 0,
-      lives: mode === 'city' ? 3 : 1, target: mode === 'city' ? TYPES[type].floors : 0,
+      lives: 3, target: mode === 'city' ? TYPES[type].floors : 0,
       state: 'ready', t: 0, ph: -Math.PI / 2, swing: 0, appear: 0, camX: 0, camY: 0,
       shake: 0, sway: 0, swayT: 0, parts: [], pieces: [], texts: [], drop: null, miss: null,
       wait: 0, newB: [], over: false
@@ -337,7 +340,7 @@
     var n = g.floors.length, prev = n ? g.floors[n - 1] : BASE;
     var dx = g.swing, top = PIVOT_Y + Math.sqrt(ROPE * ROPE - dx * dx) + 2;
     var ground = H - 34;
-    g.drop = { x: prev.x + dx, wy: (ground + g.camY) - (top + FH), vy: 0, w: g.curW, tier: tierOf(g, n) };
+    g.drop = { x: prev.x + dx, wy: (ground + g.camY) - (top + FH), vy: 0, w: g.curW, tier: tierOf(g) };
     g.state = 'drop';
     CBAudio.sfx.drop();
   }
@@ -355,33 +358,21 @@
 
   function land() {
     var g = G, n = g.floors.length, prev = n ? g.floors[n - 1] : BASE, d = g.drop;
-    var bw = d.w, bx = d.x, half = bw / 2;
-    var pl = prev.x - prev.w / 2, pr = prev.x + prev.w / 2;
-    var l = Math.max(bx - half, pl), r = Math.min(bx + half, pr), ov = r - l, off = bx - prev.x;
+    var bx = d.x, bw = d.w, off = bx - prev.x;
+    var ov = Math.min(bx + bw / 2, prev.x + prev.w / 2) - Math.max(bx - bw / 2, prev.x - prev.w / 2);
     g.drop = null;
-    if (ov < 12) { doMiss(bx, bw, d.tier, off, n * FH); return; }
+    // блок суцільний: він або стає на місце, або падає повністю
+    if (ov < bw * 0.5) { doMiss(bx, bw, d.tier, off, n * FH); return; }
 
-    var perfect = Math.abs(off) <= 4, nx, nw;
-    var inside = bx - half >= pl - 0.01 && bx + half <= pr + 0.01;
-    if (perfect) { nx = prev.x; nw = bw; }
-    else if (inside) { nx = bx; nw = bw; }
-    else {
-      nx = (l + r) / 2; nw = ov;
-      if (bx - half < l - 0.01) spawnPiece(g, (bx - half + l) / 2, l - (bx - half), d.tier, n * FH, -1);
-      if (bx + half > r + 0.01) spawnPiece(g, (r + bx + half) / 2, bx + half - r, d.tier, n * FH, 1);
-    }
-    g.floors.push({ x: nx, w: nw, tier: d.tier });
-    g.curW = nw;
+    var perfect = Math.abs(off) <= 5;
+    var nx = perfect ? prev.x : bx;
+    g.floors.push({ x: nx, w: bw, tier: d.tier });
     var cnt = g.floors.length;
 
-    if (perfect) {
-      g.combo++; g.perfects++;
-      if (g.combo >= 2) g.curW = Math.min(BASEW, nw + 5);
-    } else g.combo = 0;
+    if (perfect) { g.combo++; g.perfects++; } else g.combo = 0;
     if (g.combo > g.maxCombo) g.maxCombo = g.combo;
 
-    var base = 10 * (d.tier + 1);
-    var pts = Math.round((base + (perfect ? 25 : 0)) * (1 + 0.5 * Math.min(g.combo, 6)));
+    var pts = Math.round((10 + (perfect ? 25 : 0)) * (1 + 0.5 * Math.min(g.combo, 6)));
     g.score += pts;
 
     var wyTop = cnt * FH;
@@ -396,21 +387,13 @@
       CBAudio.sfx.land();
       haptic('light');
     }
-    g.sway = Math.min(3, g.sway + (perfect ? 0.3 : Math.min(2.5, Math.abs(off) * 0.15) + 0.5));
+    g.sway = Math.min(4, g.sway + (perfect ? 0.2 : 0.6 + Math.abs(off) * 0.08));
     g.shake = Math.max(g.shake, perfect ? 1.2 : 0.8);
-
-    var nu = checkUnlocks(g.mode === 'record' ? cnt : 0);
-    nu.forEach(function (i) {
-      g.newB.push(i);
-      addText(g, nx, wyTop + 26, t('new_building') + ' ' + t('tp_' + TYPES[i].id), '#7dff7d');
-      CBAudio.sfx.unlock();
-      haptic('success');
-    });
 
     if (g.mode === 'city' && cnt >= g.target) {
       g.state = 'complete'; g.wait = 1.5;
       CBAudio.sfx.complete(); haptic('success');
-      addParts(g, nx, wyTop + 6, 16, 'star');
+      addParts(g, nx, wyTop + 6, g.lives === 3 ? 22 : 10, 'star');
     } else {
       g.state = 'ready'; g.appear = 0; g.ph = -Math.PI / 2;
     }
@@ -430,13 +413,13 @@
     haptic('heavy'); haptic('error');
   }
 
-  function addBuilding(type, floors) {
+  function addBuilding(type, floors, gold) {
     if (st.city.length >= 60) {
       var mi = 0, mv = 1e9;
       st.city.forEach(function (c, i) { var v = c[1] * (c[0] + 2); if (v < mv) { mv = v; mi = i; } });
       st.city.splice(mi, 1);
     }
-    st.city.push([type, floors]);
+    st.city.push([type, floors, gold ? 1 : 0]);
   }
 
   function commitRecord() {
@@ -450,7 +433,6 @@
       st.hist.sort(function (a, b) { return b.s - a.s; });
       st.hist = st.hist.slice(0, 5);
     }
-    checkUnlocks(0);
     save();
     return isRec;
   }
@@ -462,10 +444,14 @@
     if (g.mode === 'record') {
       isRec = commitRecord();
     } else {
-      earned = g.perfects + (done ? Math.ceil(g.target / 2) + (g.lives === 3 ? 2 : 0) : 0);
-      if (done) addBuilding(g.type, g.target);
+      var gold = done && g.lives === 3;
+      earned = gold ? 1 : 0;
+      if (done) {
+        addBuilding(g.type, g.target, gold);
+        var nu = unlockAfter(g.type);
+        if (nu >= 0) g.newB.push(nu);
+      }
       st.stars += earned;
-      checkUnlocks(0).forEach(function (i) { g.newB.push(i); });
       save();
     }
     if (isRec || done) haptic('success');
@@ -486,6 +472,7 @@
     } else {
       add(t('floors') + ': ' + g.floors.length + '/' + g.target);
       add('★ ' + t('earned_stars') + ': +' + earned, 'gold');
+      if (done && g.lives < 3) add(t('star_hint'));
     }
     g.newB.forEach(function (i) { add('★ ' + t('new_building') + ' ' + t('tp_' + TYPES[i].id), 'gold'); });
     $('#ov-city').classList.toggle('hidden', !(g.mode === 'city' && done));
@@ -585,11 +572,11 @@
       var sw = g.sway * Math.sin(g.swayT * 14) * (i / Math.max(1, n));
       var fx = Math.round(W / 2 + f.x - g.camX + sw - f.w / 2), fy = Math.round(ground + g.camY - (i + 1) * FH);
       if (fy > H || fy < -FH) continue;
-      drawFloor(ctx, fx, fy, f.w, FH, TYPES[f.tier], i);
+      drawFloor(ctx, fx, fy, f.w, FH, TY(f.tier), i);
       if (i === n - 1) { topY = fy; topX = fx; topW = f.w; }
     }
     if (g.state === 'complete' || (g.over && g.mode === 'city' && n >= g.target && g.target)) {
-      if (n) drawRoof(ctx, topX, topY, topW, TYPES[g.type]);
+      if (n) drawRoof(ctx, topX, topY, topW, TYPES[g.type], g.lives === 3);
     }
 
     // кран і блок
@@ -606,10 +593,10 @@
       ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(pvx + 0.5, 6); ctx.lineTo(bcx + 0.5, by); ctx.stroke();
       ctx.fillStyle = '#2a2018'; ctx.fillRect(bcx - 3, by - 6, 7, 6); ctx.fillStyle = '#e0b020'; ctx.fillRect(bcx - 1, by - 5, 3, 2);
-      drawFloor(ctx, bcx - g.curW / 2, by, g.curW, FH, TYPES[tierOf(g, n)], n);
+      drawFloor(ctx, bcx - g.curW / 2, by, g.curW, FH, TY(tierOf(g)), n);
     } else if (g.state === 'drop' && g.drop) {
       var dr = g.drop;
-      drawFloor(ctx, sx(dr.x) - dr.w / 2, sy(dr.wy + FH), dr.w, FH, TYPES[dr.tier], n);
+      drawFloor(ctx, sx(dr.x) - dr.w / 2, sy(dr.wy + FH), dr.w, FH, TY(dr.tier), n);
     }
 
     // частинки
@@ -630,10 +617,18 @@
     tx(t('score') + ' ' + g.score, 4, 6);
     tx(t('floors') + ' ' + n + (g.target ? '/' + g.target : ''), 4, 18, '#cde');
     if (g.combo > 1) tx('x' + g.combo + ' ★', 4, 30, '#ffd23f');
-    if (g.mode === 'city') {
-      var hs = ''; for (i = 0; i < g.lives; i++) hs += '♥';
-      tx(hs, W - 28, 7, '#ff5a5a', 'right', 11);
-    } else tx(t('best') + ' ' + st.best, W - 28, 7, '#cde', 'right', 9);
+    var hs = ''; for (i = 0; i < g.lives; i++) hs += '♥';
+    tx(hs, W - 28, 7, '#ff5a5a', 'right', 11);
+    if (g.mode === 'record') tx(t('best') + ' ' + st.best, W - 28, 21, '#cde', 'right', 9);
+    else {
+      // ліворуч стовпчик квадратиків: по одному на кожен поверх будинку
+      for (i = 0; i < g.target; i++) {
+        var qy = H - 20 - i * 10;
+        ctx.fillStyle = '#000'; ctx.fillRect(4, qy - 1, 10, 10);
+        ctx.fillStyle = i < n ? '#ffd23f' : '#7a8fa0'; ctx.fillRect(5, qy, 8, 8);
+      }
+      if (n >= g.target && g.lives === 3) drawStar(9, H - 20 - g.target * 10 - 4, '#ffd23f', 2);
+    }
     if (n === 0 && g.state === 'ready' && !paused) {
       if (Math.floor(tNow * 2) % 2 === 0) tx(t('tap_hint'), W / 2, H - 14, '#fff', 'center', 8);
     }
@@ -643,7 +638,7 @@
     ctx.save();
     ctx.translate(sx(o.x), sy(o.wy + FH / 2));
     ctx.rotate(o.rot);
-    drawFloor(ctx, -o.w / 2, -FH / 2, o.w, FH, TYPES[o.tier], 0);
+    drawFloor(ctx, -o.w / 2, -FH / 2, o.w, FH, TY(o.tier), 0);
     ctx.restore();
   }
 
@@ -675,7 +670,7 @@
       if (i < st.city.length) {
         var b = st.city[i], T = TYPES[b[0]] || TYPES[0], k;
         for (k = 0; k < b[1]; k++) drawFloor(ctx, bx, gy - (k + 1) * CH, CBW, CH, T, k);
-        drawRoof(ctx, bx, gy - b[1] * CH, CBW, T);
+        drawRoof(ctx, bx, gy - b[1] * CH, CBW, T, !!b[2]);
       } else {
         ctx.fillStyle = 'rgba(255,255,255,.7)';
         for (x = 0; x < CBW; x += 4) { ctx.fillRect(bx + x, gy - 2, 2, 1); ctx.fillRect(bx + x, gy - 26, 2, 1); }
@@ -740,7 +735,7 @@
       var ct = document.createElement('span'); ct.className = 'ct';
       var nm = document.createElement('b'); nm.textContent = (un ? '' : '🔒 ') + t('tp_' + T.id);
       var ds = document.createElement('small');
-      ds.textContent = un ? t('floors_n', { n: T.floors }) : t('locked_need', { h: T.needH, s: T.needS });
+      ds.textContent = un ? t('floors_n', { n: T.floors }) : t('locked_prev');
       ct.appendChild(nm); ct.appendChild(ds);
       b.appendChild(sw); b.appendChild(ct);
       if (un) b.onclick = function () { startGame('city', i); }; else b.disabled = true;
@@ -867,7 +862,7 @@
   CBAudio.setSound(st.settings.sound);
   applyLang();
   resize();
-  checkUnlocks(0);
+  syncUnl();
   go('menu');
   requestAnimationFrame(frame);
 

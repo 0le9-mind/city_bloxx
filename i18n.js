@@ -13,7 +13,8 @@
       game_over: 'Кінець гри', new_record: 'Новий рекорд!',
       building_done: 'Будинок збудовано!', building_failed: 'Будівництво провалено',
       new_building: 'Новий будинок:', choose_building: 'Обери будинок',
-      floors_n: 'Поверхів: {n}', locked_need: 'Відкриється: {h} пов. на рекорд або {s} зірок',
+      floors_n: 'Поверхів: {n}', locked_prev: 'Збудуй попередній будинок',
+      star_hint: 'Без втрачених життів дах стане золотим',
       pop: 'Населення', buildings: 'Будинків',
       city_empty: 'Місто порожнє. Збудуй перший будинок!', swipe_hint: 'Свайпай, щоб оглянути місто',
       earned_stars: 'Зароблено зірок',
@@ -22,8 +23,7 @@
       cloud_on: 'Хмара: онлайн', cloud_off: 'Хмара: офлайн (локально)',
       loading: 'Завантаження...', lb_empty: 'Поки немає результатів',
       lb_offline: 'Офлайн: показано лише твої результати', paused: 'Пауза',
-      tp_house: 'Будиночок', tp_apartment: 'Багатоповерхівка', tp_office: 'Офіс',
-      tp_shop: 'Магазин', tp_hotel: 'Готель', tp_tower: 'Хмарочос'
+      tp_blue: 'Блакитний дім', tp_red: 'Червоний дім', tp_green: 'Зелений дім', tp_orange: 'Помаранчевий дім'
     },
     en: {
       best: 'Best', stars: 'Stars',
@@ -35,7 +35,8 @@
       game_over: 'Game over', new_record: 'New record!',
       building_done: 'Building complete!', building_failed: 'Construction failed',
       new_building: 'New building:', choose_building: 'Choose a building',
-      floors_n: 'Floors: {n}', locked_need: 'Unlocks at: {h} floors in highscore or {s} stars',
+      floors_n: 'Floors: {n}', locked_prev: 'Finish the previous building first',
+      star_hint: 'Lose no lives for a golden roof',
       pop: 'Population', buildings: 'Buildings',
       city_empty: 'The city is empty. Build your first building!', swipe_hint: 'Swipe to look around the city',
       earned_stars: 'Stars earned',
@@ -44,8 +45,7 @@
       cloud_on: 'Cloud: online', cloud_off: 'Cloud: offline (local)',
       loading: 'Loading...', lb_empty: 'No results yet',
       lb_offline: 'Offline: showing only your results', paused: 'Paused',
-      tp_house: 'House', tp_apartment: 'Apartments', tp_office: 'Office',
-      tp_shop: 'Shop', tp_hotel: 'Hotel', tp_tower: 'Skyscraper'
+      tp_blue: 'Blue house', tp_red: 'Red house', tp_green: 'Green house', tp_orange: 'Orange house'
     },
     es: {
       best: 'Récord', stars: 'Estrellas',
@@ -57,7 +57,8 @@
       game_over: 'Fin del juego', new_record: '¡Nuevo récord!',
       building_done: '¡Edificio terminado!', building_failed: 'Construcción fallida',
       new_building: 'Nuevo edificio:', choose_building: 'Elige un edificio',
-      floors_n: 'Pisos: {n}', locked_need: 'Se desbloquea con {h} pisos en récord o {s} estrellas',
+      floors_n: 'Pisos: {n}', locked_prev: 'Termina antes el edificio anterior',
+      star_hint: 'Sin perder vidas, el tejado será dorado',
       pop: 'Población', buildings: 'Edificios',
       city_empty: 'La ciudad está vacía. ¡Construye tu primer edificio!', swipe_hint: 'Desliza para ver la ciudad',
       earned_stars: 'Estrellas ganadas',
@@ -66,8 +67,7 @@
       cloud_on: 'Nube: en línea', cloud_off: 'Nube: sin conexión (local)',
       loading: 'Cargando...', lb_empty: 'Aún no hay resultados',
       lb_offline: 'Sin conexión: solo tus resultados', paused: 'Pausa',
-      tp_house: 'Casa', tp_apartment: 'Edificio de pisos', tp_office: 'Oficinas',
-      tp_shop: 'Tienda', tp_hotel: 'Hotel', tp_tower: 'Rascacielos'
+      tp_blue: 'Casa azul', tp_red: 'Casa roja', tp_green: 'Casa verde', tp_orange: 'Casa naranja'
     },
     de: {
       best: 'Rekord', stars: 'Sterne',
@@ -79,7 +79,8 @@
       game_over: 'Spiel vorbei', new_record: 'Neuer Rekord!',
       building_done: 'Gebäude fertig!', building_failed: 'Bau gescheitert',
       new_building: 'Neues Gebäude:', choose_building: 'Gebäude wählen',
-      floors_n: 'Stockwerke: {n}', locked_need: 'Frei ab {h} Stockwerken im Rekordmodus oder {s} Sternen',
+      floors_n: 'Stockwerke: {n}', locked_prev: 'Baue zuerst das vorherige Gebäude',
+      star_hint: 'Ohne Leben zu verlieren wird das Dach golden',
       pop: 'Einwohner', buildings: 'Gebäude',
       city_empty: 'Die Stadt ist leer. Baue dein erstes Gebäude!', swipe_hint: 'Wische, um die Stadt zu erkunden',
       earned_stars: 'Verdiente Sterne',
@@ -88,8 +89,7 @@
       cloud_on: 'Cloud: online', cloud_off: 'Cloud: offline (lokal)',
       loading: 'Lädt...', lb_empty: 'Noch keine Ergebnisse',
       lb_offline: 'Offline: nur deine Ergebnisse', paused: 'Pause',
-      tp_house: 'Haus', tp_apartment: 'Wohnhaus', tp_office: 'Bürogebäude',
-      tp_shop: 'Geschäft', tp_hotel: 'Hotel', tp_tower: 'Wolkenkratzer'
+      tp_blue: 'Blaues Haus', tp_red: 'Rotes Haus', tp_green: 'Grünes Haus', tp_orange: 'Oranges Haus'
     },
     fr: {
       best: 'Record', stars: 'Étoiles',
@@ -101,7 +101,8 @@
       game_over: 'Partie terminée', new_record: 'Nouveau record !',
       building_done: 'Bâtiment terminé !', building_failed: 'Construction échouée',
       new_building: 'Nouveau bâtiment :', choose_building: 'Choisis un bâtiment',
-      floors_n: 'Étages : {n}', locked_need: 'Débloqué à {h} étages en record ou {s} étoiles',
+      floors_n: 'Étages : {n}', locked_prev: 'Termine d’abord le bâtiment précédent',
+      star_hint: 'Sans perdre de vie, le toit sera doré',
       pop: 'Population', buildings: 'Bâtiments',
       city_empty: 'La ville est vide. Construis ton premier bâtiment !', swipe_hint: 'Glisse pour explorer la ville',
       earned_stars: 'Étoiles gagnées',
@@ -110,8 +111,7 @@
       cloud_on: 'Cloud : en ligne', cloud_off: 'Cloud : hors ligne (local)',
       loading: 'Chargement...', lb_empty: 'Pas encore de résultats',
       lb_offline: 'Hors ligne : seulement tes résultats', paused: 'Pause',
-      tp_house: 'Maison', tp_apartment: 'Immeuble', tp_office: 'Bureaux',
-      tp_shop: 'Boutique', tp_hotel: 'Hôtel', tp_tower: 'Gratte-ciel'
+      tp_blue: 'Maison bleue', tp_red: 'Maison rouge', tp_green: 'Maison verte', tp_orange: 'Maison orange'
     },
     pt: {
       best: 'Recorde', stars: 'Estrelas',
@@ -123,7 +123,8 @@
       game_over: 'Fim de jogo', new_record: 'Novo recorde!',
       building_done: 'Prédio concluído!', building_failed: 'Construção falhou',
       new_building: 'Novo prédio:', choose_building: 'Escolha um prédio',
-      floors_n: 'Andares: {n}', locked_need: 'Desbloqueia com {h} andares no recorde ou {s} estrelas',
+      floors_n: 'Andares: {n}', locked_prev: 'Conclua antes o prédio anterior',
+      star_hint: 'Sem perder vidas, o telhado fica dourado',
       pop: 'População', buildings: 'Prédios',
       city_empty: 'A cidade está vazia. Construa seu primeiro prédio!', swipe_hint: 'Deslize para ver a cidade',
       earned_stars: 'Estrelas ganhas',
@@ -132,8 +133,7 @@
       cloud_on: 'Nuvem: online', cloud_off: 'Nuvem: offline (local)',
       loading: 'Carregando...', lb_empty: 'Ainda sem resultados',
       lb_offline: 'Offline: só os seus resultados', paused: 'Pausa',
-      tp_house: 'Casa', tp_apartment: 'Prédio', tp_office: 'Escritórios',
-      tp_shop: 'Loja', tp_hotel: 'Hotel', tp_tower: 'Arranha-céu'
+      tp_blue: 'Casa azul', tp_red: 'Casa vermelha', tp_green: 'Casa verde', tp_orange: 'Casa laranja'
     }
   };
 
