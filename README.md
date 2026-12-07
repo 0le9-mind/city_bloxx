@@ -11,7 +11,7 @@ style.css            — ретро-стиль, масштабування пі�
 game.js              — гра, режими, місто, меню
 audio.js             — синтезатор звуків і мелодія (Web Audio)
 i18n.js              — переклади: uk (за замовчуванням), en, es, de, fr, pt
-firebase-config.js   — СЮДИ вставляєш посилання на базу
+firebase-config.js   — СЮДИ вставляєш посилання на базу (в оновлених архівах його немає: твій файл на GitHub не чіпай)
 firebase.js          — Realtime Database (REST) + запасний варіант localStorage
 README.md            — ця інструкція (на сайт заливати не обов'язково)
 ```

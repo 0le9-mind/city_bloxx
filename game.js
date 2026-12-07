@@ -10,8 +10,8 @@
   // ---------------------------------------------------------------- константи
   var W = 240, H = 320;
   var cv = $('#cv'), ctx = cv.getContext('2d'), phone = $('#phone');
-  var FH = 46, BASEW = 60, PIVOT_Y = -8, ROPE = 90, GRAV = 1100;
-  var BASE = { x: 0, w: 100 };
+  var FH = 46, BASEW = 44, PIVOT_Y = -8, ROPE = 90, GRAV = 1100;
+  var BASE = { x: 0, w: 80 };
 
   // Режим міста: наступний колір відкривається після того, як збудуєш будинок попереднього.
   var TYPES = [
@@ -201,8 +201,8 @@
     // карниз, пояс і бокові грані
     c.fillStyle = T.light; c.fillRect(x, y, w, 3); c.fillRect(x, y, 2, h);
     c.fillStyle = T.dark; c.fillRect(x, y + 3, w, 1); c.fillRect(x, y + h - 3, w, 3); c.fillRect(x + w - 3, y, 3, h);
-    var sd = T.style, ww = 16, wh = 22, wy = y + 13;
-    if (sd === 'grid') ww = 24;
+    var sd = T.style, ww = 12, wh = 22, wy = y + 13;
+    if (sd === 'grid') ww = 18;
     if (sd === 'tower') { ww = 10; wh = 14; }
     if (sd === 'shop') {
       wh = 20; wy = y + 15;
@@ -212,7 +212,7 @@
       }
       c.fillStyle = T.dark; c.fillRect(x + 2, y + 12, w - 5, 1);
     }
-    var pitch = ww + (sd === 'tower' ? 6 : 12);
+    var pitch = ww + (sd === 'tower' ? 6 : 8);
     var n = Math.floor((w - 10 + pitch - ww) / pitch); if (n < 1 && w >= ww + 6) n = 1;
     var sx0 = x + Math.round((w - (n * pitch - (pitch - ww))) / 2);
     for (i = 0; i < n; i++) {
@@ -258,11 +258,19 @@
       if (STAR[r].charAt(q) === '#') ctx.fillRect(Math.round(x + (q - 2) * s), Math.round(y + (r - 2) * s), s, s);
   }
 
+  var FONT = '"Trebuchet MS", Verdana, "DejaVu Sans", Arial, sans-serif';
   function tx(s, x, y, col, al, size) {
-    ctx.font = 'bold ' + (size || 10) + 'px "Courier New",monospace';
+    size = size || 12;
+    ctx.font = 'bold ' + size + 'px ' + FONT;
     ctx.textAlign = al || 'left'; ctx.textBaseline = 'top';
-    ctx.fillStyle = '#000'; ctx.fillText(s, x + 1, y + 1);
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, Math.round(size / 3));
+    ctx.strokeStyle = '#0b1d33'; ctx.strokeText(s, x, y);
     ctx.fillStyle = col || '#fff'; ctx.fillText(s, x, y);
+  }
+  function tw(s, size) { ctx.font = 'bold ' + size + 'px ' + FONT; return Math.ceil(ctx.measureText(s).width); }
+  function panel(x, y, w, h) {
+    ctx.fillStyle = 'rgba(8,26,50,.6)'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x, y, w, 1);
   }
 
   // небо, хмари
@@ -364,7 +372,7 @@
     // блок суцільний: він або стає на місце, або падає повністю
     if (ov < bw * 0.5) { doMiss(bx, bw, d.tier, off, n * FH); return; }
 
-    var perfect = Math.abs(off) <= 5;
+    var perfect = Math.abs(off) <= 4;
     var nx = perfect ? prev.x : bx;
     g.floors.push({ x: nx, w: bw, tier: d.tier });
     var cnt = g.floors.length;
@@ -493,7 +501,7 @@
     if (g.state === 'ready') {
       g.appear = Math.min(1, g.appear + dt * 4);
       var amp = Math.min(52, 34 + n * 0.8);
-      var per = g.mode === 'city' ? Math.max(2.6, 3.6 - n * 0.05) : Math.max(2.4, 3.4 - n * 0.03);
+      var per = g.mode === 'city' ? Math.max(2.4, 3.2 - n * 0.05) : Math.max(1.9, 3.0 - n * 0.04);
       g.ph += Math.PI * 2 / per * dt;
       g.swing = Math.sin(g.ph) * amp;
     } else if (g.state === 'drop') {
@@ -608,18 +616,23 @@
     for (i = 0; i < g.texts.length; i++) {
       var q = g.texts[i];
       ctx.globalAlpha = Math.min(1, q.life * 2);
-      tx(q.s, sx(q.x), sy(q.wy), q.col, 'center', 10);
+      tx(q.s, sx(q.x), sy(q.wy), q.col, 'center', 13);
     }
     ctx.globalAlpha = 1;
     ctx.restore();
 
     // HUD
-    tx(t('score') + ' ' + g.score, 4, 6);
-    tx(t('floors') + ' ' + n + (g.target ? '/' + g.target : ''), 4, 18, '#cde');
-    if (g.combo > 1) tx('x' + g.combo + ' ★', 4, 30, '#ffd23f');
+    var l1 = t('score') + ' ' + g.score, l2 = t('floors') + ' ' + n + (g.target ? '/' + g.target : '');
+    var lw = Math.max(tw(l1, 15), tw(l2, 12)) + 10, lh = g.combo > 1 ? 52 : 38;
+    panel(3, 3, lw, lh);
+    tx(l1, 8, 6, '#fff', 'left', 15);
+    tx(l2, 8, 25, '#cfe8ff', 'left', 12);
+    if (g.combo > 1) tx('x' + g.combo + ' ★', 8, 40, '#ffd23f', 'left', 13);
     var hs = ''; for (i = 0; i < g.lives; i++) hs += '♥';
-    tx(hs, W - 28, 7, '#ff5a5a', 'right', 11);
-    if (g.mode === 'record') tx(t('best') + ' ' + st.best, W - 28, 21, '#cde', 'right', 9);
+    var bs = t('best') + ' ' + st.best, rw = Math.max(tw(hs, 15), g.mode === 'record' ? tw(bs, 12) : 0) + 10;
+    panel(214 - rw, 3, rw, g.mode === 'record' ? 38 : 24);
+    tx(hs, 209, 6, '#ff5a5a', 'right', 15);
+    if (g.mode === 'record') tx(bs, 209, 25, '#ffe9a0', 'right', 12);
     else {
       // ліворуч стовпчик квадратиків: по одному на кожен поверх будинку
       for (i = 0; i < g.target; i++) {
@@ -630,7 +643,7 @@
       if (n >= g.target && g.lives === 3) drawStar(9, H - 20 - g.target * 10 - 4, '#ffd23f', 2);
     }
     if (n === 0 && g.state === 'ready' && !paused) {
-      if (Math.floor(tNow * 2) % 2 === 0) tx(t('tap_hint'), W / 2, H - 14, '#fff', 'center', 8);
+      if (Math.floor(tNow * 2) % 2 === 0) tx(t('tap_hint'), W / 2, H - 20, '#fff', 'center', 11);
     }
   }
 
