@@ -317,6 +317,84 @@
     }
   }
 
+  // ---------------------------------------------------------------- люди з парасольками
+  var PAL = { R: '#e04a3a', Y: '#f2c14e', n: '#22345c', f: '#f2c9a0', d: '#3a2a1a', k: '#111111', b: '#5a3a22', w: '#ffffff' };
+  var MAN = [
+    '...RRR...',
+    '..RRRRR..',
+    '.RRRRRRR.',
+    '....d....',
+    '..nnnnn..',
+    '...fff...',
+    '.YnnnnnY.',
+    '.nnnYnnn.',
+    '.nnnYnnn.',
+    '..nnnnn..',
+    '..nn.nn..',
+    '..nn.nn..',
+    '..kk.kk..'
+  ];
+  var WOMAN = [
+    '...YYY...',
+    '..YYYYY..',
+    '.YYYYYYY.',
+    '....d....',
+    '...nnn...',
+    '..bfffb..',
+    '..bnnnb..',
+    '..nnYnn..',
+    '..nnYnn..',
+    '.nnnnnnn.',
+    '.nnnnnnn.',
+    '..f...f..',
+    '..k...k..'
+  ];
+  function drawPerson(x, y, kind, sc) {
+    var rows = kind === 'm' ? MAN : WOMAN, r, q, ch;
+    sc = sc || 1;
+    x = Math.round(x); y = Math.round(y);
+    for (r = 0; r < rows.length; r++)
+      for (q = 0; q < 9; q++) {
+        ch = rows[r].charAt(q);
+        if (ch === '.') continue;
+        ctx.fillStyle = PAL[ch]; ctx.fillRect(x + q * sc, y + r * sc, sc, sc);
+      }
+  }
+
+  function spawnPair(g, idx) {
+    if (g.crowd.length > 6) return;
+    g.crowd.push({ idx: idx, side: -1, t: 0, dur: 2.3, kind: 'm', ox: -7, done: false });
+    g.crowd.push({ idx: idx, side: 1, t: -0.25, dur: 2.5, kind: 'w', ox: 7, done: false });
+  }
+
+  function updateCrowd(g, dt) {
+    var i, p, f;
+    for (i = g.crowd.length - 1; i >= 0; i--) {
+      p = g.crowd[i]; p.t += dt;
+      if (!p.done && p.t >= p.dur) {
+        p.done = true; g.people++;
+        f = g.floors[p.idx];
+        if (f) addParts(g, f.x + dispAt(g, p.idx, g.floors.length) + p.ox, (p.idx + 1) * FH, 5, 'star');
+      }
+      if (p.t >= p.dur + 0.35) g.crowd.splice(i, 1);
+    }
+  }
+
+  function drawCrowd(g, n, sx, sy) {
+    var i, p, f, u, e, wx, wy;
+    for (i = 0; i < g.crowd.length; i++) {
+      p = g.crowd[i];
+      f = g.floors[p.idx];
+      if (p.t < 0 || !f) continue;
+      u = Math.min(1, p.t / p.dur); e = u * u * (3 - 2 * u);
+      wx = f.x + dispAt(g, p.idx, n) + p.ox + p.side * 130 * (1 - e) + Math.sin(u * 11) * 5 * (1 - u);
+      wy = (p.idx + 1) * FH + 130 * (1 - e) + Math.sin(u * 8) * 2;
+      if (p.t > p.dur) ctx.globalAlpha = Math.max(0, 1 - (p.t - p.dur) / 0.35);
+      drawPerson(sx(wx) - 9, sy(wy) - 26, p.kind, 2);
+      ctx.globalAlpha = 1;
+    }
+  }
+
   // ---------------------------------------------------------------- гра
   var view = 'menu', G = null, paused = false;
 
@@ -336,7 +414,7 @@
       mode: mode, type: type, floors: [], curW: BASEW, combo: 0, maxCombo: 0, score: 0, perfects: 0,
       lives: 3, target: mode === 'city' ? TYPES[type].floors : 0,
       state: 'ready', t: 0, ph: -Math.PI / 2, swing: 0, appear: 0, camX: 0, camY: 0,
-      shake: 0, sway: 0, swayT: 0, instab: 0, swPh: 0, swAmp: 0, parts: [], pieces: [], texts: [], drop: null, miss: null,
+      shake: 0, sway: 0, swayT: 0, instab: 0, swPh: 0, swAmp: 0, crowd: [], people: 0, parts: [], pieces: [], texts: [], drop: null, miss: null,
       wait: 0, newB: [], over: false
     };
     ensureMusic();
@@ -396,6 +474,7 @@
     addParts(g, nx, wyTop, 6, 'dust');
     if (perfect) {
       addParts(g, nx, wyTop, 12, 'star');
+      spawnPair(g, cnt - 1);
       addText(g, nx, wyTop + 10, t('perfect') + (g.combo > 1 ? ' x' + g.combo : ''), '#ffd23f');
       CBAudio.sfx.perfect(g.combo);
       haptic(g.combo >= 3 ? 'heavy' : 'medium');
@@ -485,9 +564,11 @@
     if (g.mode === 'record') {
       add(t('score') + ': ' + g.score);
       add(t('floors') + ': ' + g.floors.length);
+      add(t('people') + ': ' + g.people);
       add(t('best') + ': ' + st.best);
     } else {
       add(t('floors') + ': ' + g.floors.length + '/' + g.target);
+      add(t('people') + ': ' + g.people);
       add('★ ' + t('earned_stars') + ': +' + earned, 'gold');
       if (done && g.lives < 3) add(t('star_hint'));
     }
@@ -505,6 +586,7 @@
     var hf = clamp((n - 4) / 22, 0, 1);
     g.swAmp += (14 * (0.12 + 0.88 * g.instab) * hf - g.swAmp) * Math.min(1, dt * 1.5);
     g.swPh += dt * Math.PI * 2 / 2.4;
+    updateCrowd(g, dt);
     g.instab = Math.max(0, g.instab - dt * 0.02);
     g.camX += (prev.x - g.camX) * Math.min(1, dt * 4);
     var ground = H - 34, topT = H * 0.66;
@@ -513,8 +595,8 @@
 
     if (g.state === 'ready') {
       g.appear = Math.min(1, g.appear + dt * 4);
-      var amp = Math.min(52, 34 + n * 0.8);
-      var per = g.mode === 'city' ? Math.max(2.4, 3.2 - n * 0.05) : Math.max(1.9, 3.0 - n * 0.04);
+      var amp = Math.min(40, 27 + n * 0.6);
+      var per = g.mode === 'city' ? Math.max(2.8, 3.6 - n * 0.04) : Math.max(2.5, 3.4 - n * 0.03);
       g.ph += Math.PI * 2 / per * dt;
       g.swing = Math.sin(g.ph) * amp;
     } else if (g.state === 'drop') {
@@ -620,6 +702,7 @@
       drawFloor(ctx, sx(dr.x) - dr.w / 2, sy(dr.wy + FH), dr.w, FH, TY(dr.tier), n);
     }
 
+    drawCrowd(g, n, sx, sy);
     // частинки
     for (i = 0; i < g.parts.length; i++) {
       var p = g.parts[i], px = sx(p.x), py = sy(p.wy);
@@ -655,6 +738,10 @@
       }
       if (n >= g.target && g.lives === 3) drawStar(9, H - 20 - g.target * 10 - 4, '#ffd23f', 2);
     }
+    var pn = String(g.people); while (pn.length < 3) pn = '0' + pn;
+    panel(W - 58, H - 24, 54, 20);
+    drawPerson(W - 55, H - 21, 'm');
+    tx(pn, W - 8, H - 22, '#fff', 'right', 12);
     if (n === 0 && g.state === 'ready' && !paused) {
       if (Math.floor(tNow * 2) % 2 === 0) tx(t('tap_hint'), W / 2, H - 20, '#fff', 'center', 11);
     }
