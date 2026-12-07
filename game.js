@@ -10,8 +10,8 @@
   // ---------------------------------------------------------------- константи
   var W = 240, H = 320;
   var cv = $('#cv'), ctx = cv.getContext('2d'), phone = $('#phone');
-  var FH = 46, BASEW = 76, PIVOT_Y = -8, ROPE = 90, GRAV = 1100;
-  var BASE = { x: 0, w: 120 };
+  var FH = 46, BASEW = 60, PIVOT_Y = -8, ROPE = 90, GRAV = 1100;
+  var BASE = { x: 0, w: 100 };
 
   // Режим міста: наступний колір відкривається після того, як збудуєш будинок попереднього.
   var TYPES = [
@@ -492,8 +492,8 @@
 
     if (g.state === 'ready') {
       g.appear = Math.min(1, g.appear + dt * 4);
-      var amp = Math.min(80, 48 + n * 1.5);
-      var per = g.mode === 'city' ? Math.max(1.5, 2.5 - n * 0.04) : Math.max(1.05, 2.3 - n * 0.03);
+      var amp = Math.min(52, 34 + n * 0.8);
+      var per = g.mode === 'city' ? Math.max(2.6, 3.6 - n * 0.05) : Math.max(2.4, 3.4 - n * 0.03);
       g.ph += Math.PI * 2 / per * dt;
       g.swing = Math.sin(g.ph) * amp;
     } else if (g.state === 'drop') {
