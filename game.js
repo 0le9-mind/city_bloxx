@@ -336,7 +336,7 @@
       mode: mode, type: type, floors: [], curW: BASEW, combo: 0, maxCombo: 0, score: 0, perfects: 0,
       lives: 3, target: mode === 'city' ? TYPES[type].floors : 0,
       state: 'ready', t: 0, ph: -Math.PI / 2, swing: 0, appear: 0, camX: 0, camY: 0,
-      shake: 0, sway: 0, swayT: 0, parts: [], pieces: [], texts: [], drop: null, miss: null,
+      shake: 0, sway: 0, swayT: 0, instab: 0, swPh: 0, swAmp: 0, parts: [], pieces: [], texts: [], drop: null, miss: null,
       wait: 0, newB: [], over: false
     };
     ensureMusic();
@@ -364,17 +364,26 @@
     }
   }
 
+  // повільне хитання вежі: чим вона вища й нерівніша, тим сильніше; верхні поверхи хитаються найбільше
+  function dispAt(g, i, n) {
+    if (!n) return 0;
+    return g.swAmp * Math.sin(g.swPh) * Math.pow((i + 1) / n, 1.5);
+  }
+
   function land() {
     var g = G, n = g.floors.length, prev = n ? g.floors[n - 1] : BASE, d = g.drop;
-    var bx = d.x, bw = d.w, off = bx - prev.x;
-    var ov = Math.min(bx + bw / 2, prev.x + prev.w / 2) - Math.max(bx - bw / 2, prev.x - prev.w / 2);
+    var px = prev.x + (n ? dispAt(g, n - 1, n) : 0); // де верх вежі зараз, з урахуванням хитання
+    var bx = d.x, bw = d.w, off = bx - px;
+    var ov = Math.min(bx + bw / 2, px + prev.w / 2) - Math.max(bx - bw / 2, px - prev.w / 2);
     g.drop = null;
     // блок суцільний: він або стає на місце, або падає повністю
     if (ov < bw * 0.5) { doMiss(bx, bw, d.tier, off, n * FH); return; }
 
     var perfect = Math.abs(off) <= 4;
-    var nx = perfect ? prev.x : bx;
+    var nx = (perfect ? px : bx) - g.swAmp * Math.sin(g.swPh); // положення спокою нового поверху
     g.floors.push({ x: nx, w: bw, tier: d.tier });
+    if (perfect) g.instab *= 0.6;
+    else g.instab = Math.min(1, g.instab + 0.1 + Math.abs(off) / (bw / 2) * 0.35);
     var cnt = g.floors.length;
 
     if (perfect) { g.combo++; g.perfects++; } else g.combo = 0;
@@ -493,6 +502,10 @@
     g.sway *= Math.max(0, 1 - dt * 2.2);
     g.shake = Math.max(0, g.shake - dt * 14);
     var n = g.floors.length, prev = n ? g.floors[n - 1] : BASE;
+    var hf = clamp((n - 4) / 22, 0, 1);
+    g.swAmp += (14 * (0.12 + 0.88 * g.instab) * hf - g.swAmp) * Math.min(1, dt * 1.5);
+    g.swPh += dt * Math.PI * 2 / 2.4;
+    g.instab = Math.max(0, g.instab - dt * 0.02);
     g.camX += (prev.x - g.camX) * Math.min(1, dt * 4);
     var ground = H - 34, topT = H * 0.66;
     var camYT = Math.max(0, topT - (ground - n * FH));
@@ -578,7 +591,7 @@
     for (i = 0; i < n; i++) {
       var f = g.floors[i];
       var sw = g.sway * Math.sin(g.swayT * 14) * (i / Math.max(1, n));
-      var fx = Math.round(W / 2 + f.x - g.camX + sw - f.w / 2), fy = Math.round(ground + g.camY - (i + 1) * FH);
+      var fx = Math.round(W / 2 + f.x - g.camX + sw + dispAt(g, i, n) - f.w / 2), fy = Math.round(ground + g.camY - (i + 1) * FH);
       if (fy > H || fy < -FH) continue;
       drawFloor(ctx, fx, fy, f.w, FH, TY(f.tier), i);
       if (i === n - 1) { topY = fy; topX = fx; topW = f.w; }
