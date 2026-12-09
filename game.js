@@ -13,20 +13,25 @@
   var FH = 46, BASEW = 44, PIVOT_Y = -8, ROPE = 90, GRAV = 1100;
   var BASE = { x: 0, w: 80 };
 
-    var TYPES = [
-    { id: 'blue',   floors: 5,  wall: '#6fb8ec', dark: '#3f86bd', light: '#a9dcf8', win: '#ffe9a0', frame: '#1f4a70', roof: '#2f6a9a', style: 'square' },
-    { id: 'red',    floors: 7,  wall: '#d9473b', dark: '#9c2a24', light: '#f27a63', win: '#8fd0ff', frame: '#5a1c18', roof: '#7a2a22', style: 'arch' },
-    { id: 'green',  floors: 9,  wall: '#4fae4a', dark: '#2f7a30', light: '#86d878', win: '#a8e0ff', frame: '#1d4a1e', roof: '#2f6a2e', style: 'grid' },
-    { id: 'orange', floors: 11, wall: '#f09a2c', dark: '#b4670f', light: '#ffc766', win: '#9fd8ff', frame: '#6a3a08', roof: '#8a4c10', style: 'tower' }
-  ];
+  // 7 видів будинків (за висотою) у кожному місті; колір і форму задає cities.js
+  var FLOORS = [5, 7, 9, 11, 13, 15, 17];
+  var RES = [4, 6, 8, 10, 12, 14, 16]; // мешканців на поверх (звичайний дах дає 60%)
+  var NTY = 7, PER = 4;                // 7 видів, по 4 контейнери кожного
+  var PLOTS = [];
+  (function () { for (var ty = 0; ty < NTY; ty++) for (var k = 0; k < PER; k++) PLOTS.push(ty); })();
+  var TARGET = 3000;  // мешканців, щоб місто вважалось збудованим
+  var BADMAX = 2;     // нерівних блоків, після яких дах уже не золотий
+  var CITIES = window.CBCITIES;
+  var CITY = CITIES[0], CT = [], CV = {};
   // суцільний помаранчевий блок режиму «на рекорд»
   var REC = { id: 'rec', wall: '#f09a2c', dark: '#b4670f', light: '#ffc766', win: '#9fd8ff', frame: '#6a3a08', roof: '#8a4c10', style: 'square' };
-  function TY(i) { return i === 'rec' ? REC : (TYPES[i] || TYPES[0]); }
-
-  // 12 ділянок міста (по 3 на колір). Новий колір відкривається, коли збудовані всі ділянки попереднього.
-  var PLOTS = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3];
-  var RES = [4, 6, 8, 10]; // мешканців на поверх (звичайний дах дає 60%)
-  var TARGET = 640;        // сума мешканців, після якої місто збудоване
+  function mkTypes(c) {
+    return c.c.map(function (w, i) {
+      return { id: i, floors: FLOORS[i], wall: w, dark: mix(w, '#000000', 0.3), light: mix(w, '#ffffff', 0.35), win: c.w,
+        frame: mix(w, '#000000', 0.68), roof: c.rc || mix(w, '#000000', 0.4), style: c.sd[i], rf: c.rf[i], pat: c.pat };
+    });
+  }
+  function TY(i) { return i === 'rec' ? REC : (CT[i] || CT[0]); }
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -38,8 +43,9 @@
 
   // ---------------------------------------------------------------- стан гравця
   var KEY = 'cb_state_v2';
+  function emptyCity() { return PLOTS.map(function () { return null; }); }
   function def() {
-    return { v: 1, best: 0, bestH: 0, stars: 0, plots: PLOTS.map(function () { return null; }),
+    return { v: 1, best: 0, bestH: 0, stars: 0, cur: 0, cs: CITIES.map(emptyCity), rec: null,
       hist: [], settings: { sound: true, vibe: true, lang: 'uk' } };
   }
   function load() {
@@ -49,8 +55,20 @@
         var d = def();
         var s = Object.assign(d, o);
         s.settings = Object.assign(def().settings, o.settings || {});
-        if (!Array.isArray(s.plots) || s.plots.length !== PLOTS.length) s.plots = def().plots;
-        delete s.city; delete s.unl;
+        s.cs = CITIES.map(function (_, i) {
+          var a = o.cs && o.cs[i];
+          return Array.isArray(a) && a.length === PLOTS.length ? a : emptyCity();
+        });
+        // старий збережений Київ (по 3 ділянки на колір) переносимо в нові ділянки
+        if (Array.isArray(o.plots) && o.plots.length === 12) {
+          o.plots.forEach(function (p, i) {
+            var idx = Math.floor(i / 3) * PER + i % 3;
+            if (p && !s.cs[0][idx]) s.cs[0][idx] = p;
+          });
+        }
+        delete s.plots; delete s.city; delete s.unl;
+        s.cur = clamp(s.cur | 0, 0, CITIES.length - 1);
+        if (!s.rec || !Array.isArray(s.rec.f) || !s.rec.f.length) s.rec = null;
         if (!Array.isArray(s.hist)) s.hist = [];
         return s;
       }
@@ -59,13 +77,27 @@
   }
   var st = load();
 
+  function plots(c) { return st.cs[c == null ? st.cur : c]; }
+  function cityRes(c) { var n = 0; plots(c).forEach(function (p) { if (p) n += p[2]; }); return n; }
+  function cityDone(c) { return cityRes(c) >= TARGET; }
+  function cityUnlocked(c) { return c <= 0 || cityDone(c - 1); }
   function typeUnlocked(ty) {
     if (ty <= 0) return true;
-    for (var i = 0; i < PLOTS.length; i++) if (PLOTS[i] === ty - 1 && !st.plots[i]) return false;
+    var pl = plots();
+    for (var i = 0; i < PLOTS.length; i++) if (PLOTS[i] === ty - 1 && !pl[i]) return false;
     return true;
   }
-  function totalRes() { var n = 0; st.plots.forEach(function (p) { if (p) n += p[2]; }); return n; }
-  function goldCount() { var n = 0; st.plots.forEach(function (p) { if (p && p[1]) n++; }); return n; }
+  function totalRes() { return cityRes(); }
+  function allRes() { var n = 0; st.cs.forEach(function (_, c) { n += cityRes(c); }); return n; }
+  function goldCount() { var n = 0; st.cs.forEach(function (pl) { pl.forEach(function (p) { if (p && p[1]) n++; }); }); return n; }
+  function doneCount() { var n = 0; st.cs.forEach(function (_, c) { if (cityDone(c)) n++; }); return n; }
+  function cname(c) { return CITIES[c].n[Math.max(0, CBI18N.LANGS.indexOf(st.settings.lang))]; }
+  function setCity(c) {
+    st.cur = c; CITY = CITIES[c]; CT = mkTypes(CITY);
+    CV = { h1: mix(CITY.gr, '#ffffff', 0.38), h2: mix(CITY.gr, '#ffffff', 0.12), g2: mix(CITY.gr, '#000000', 0.2) };
+  }
+  if (!cityUnlocked(st.cur)) st.cur = 0;
+  setCity(st.cur);
 
   var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user || null;
   var uid = (function () {
@@ -84,12 +116,13 @@
   function cloudPayload() {
     return {
       name: pname, best: st.best | 0, bestH: st.bestH | 0, stars: st.stars | 0,
-      plots2: st.plots.map(function (p) { return p ? p[1] * 100000 + p[0] * 1000 + p[2] : 0; }),
-      res: totalRes(), buildings: st.plots.filter(Boolean).length
+      cs2: st.cs.map(function (pl) { return pl.map(function (p) { return p ? p[1] * 100000 + p[0] * 1000 + p[2] : 0; }); }),
+      res: allRes(), cities: doneCount(), buildings: st.cs.reduce(function (a, pl) { return a + pl.filter(Boolean).length; }, 0)
     };
   }
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    saveLocal();
     if (!CBCloud.enabled) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { CBCloud.savePlayer(uid, cloudPayload()); }, 800);
@@ -105,13 +138,15 @@
     var ch = false;
     if ((d.best | 0) > st.best) { st.best = d.best | 0; ch = true; }
     if ((d.bestH | 0) > st.bestH) { st.bestH = d.bestH | 0; ch = true; }
-    if (Array.isArray(d.plots2)) {
-      d.plots2.forEach(function (n, i) {
+    function arrOf(x) { if (Array.isArray(x)) return x; var o = []; if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { o[+k] = x[k]; }); return o; }
+    arrOf(d.cs2).forEach(function (row, c) {
+      if (c >= CITIES.length) return;
+      arrOf(row).forEach(function (n, i) {
         if (i >= PLOTS.length || !n) return;
-        var p = [Math.floor(n / 1000) % 100, Math.floor(n / 100000), n % 1000], cur = st.plots[i];
-        if (!cur || p[2] > cur[2]) { st.plots[i] = p; ch = true; }
+        var p = [Math.floor(n / 1000) % 100, Math.floor(n / 100000), n % 1000], cur = st.cs[c][i];
+        if (!cur || p[2] > cur[2]) { st.cs[c][i] = p; ch = true; }
       });
-    }
+    });
     st.stars = goldCount();
     save();
   }
@@ -164,14 +199,20 @@
     c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x, y, w, Math.round(h * 0.3));
     c.fillStyle = 'rgba(0,40,90,.22)'; c.fillRect(x, y + Math.round(h * 0.72), w, h - Math.round(h * 0.72));
     c.fillStyle = T.frame;
-    if (sd === 'grid') { c.fillRect(x + Math.round(w / 3), y, 1, h); c.fillRect(x + Math.round(w * 2 / 3), y, 1, h); }
-    else c.fillRect(x + ((w / 2) | 0), y, 1, h);
-    c.fillRect(x, y + Math.round(h * 0.45), w, 1);
+    if (sd === 'grid') { c.fillRect(x + Math.round(w / 3), y, 1, h); c.fillRect(x + Math.round(w * 2 / 3), y, 1, h); c.fillRect(x, y + Math.round(h * 0.45), w, 1); }
+    else if (sd === 'lattice') {
+      c.fillRect(x + Math.round(w / 3), y, 1, h); c.fillRect(x + Math.round(w * 2 / 3), y, 1, h);
+      c.fillRect(x, y + Math.round(h / 3), w, 1); c.fillRect(x, y + Math.round(h * 2 / 3), w, 1);
+    } else { c.fillRect(x + ((w / 2) | 0), y, 1, h); c.fillRect(x, y + Math.round(h * 0.45), w, 1); }
     if (sd === 'arch') {
       c.fillStyle = T.wall; c.fillRect(x - 1, y - 1, 3, 2); c.fillRect(x + w - 2, y - 1, 3, 2);
-      c.fillStyle = T.frame; c.fillRect(x, y, 2, 1); c.fillRect(x + w - 2, y, 2, 1);
+      c.fillStyle = T.frame; c.fillRect(x, y, 2, 1); c.fillRect(x + w - 2, y, 1 + 1, 1);
     }
-    if (sd === 'arch' || sd === 'square' || sd === 'hotel') {
+    if (sd === 'shutter') {
+      c.fillStyle = T.dark; c.fillRect(x - 4, y - 1, 3, h + 2); c.fillRect(x + w + 1, y - 1, 3, h + 2);
+      c.fillStyle = T.light; c.fillRect(x - 4, y - 1, 1, h + 2); c.fillRect(x + w + 1, y - 1, 1, h + 2);
+    }
+    if (sd === 'arch' || sd === 'square' || sd === 'hotel' || sd === 'shutter') {
       c.fillStyle = T.light; c.fillRect(x - 2, y + h + 1, w + 4, 2);
       c.fillStyle = T.dark; c.fillRect(x - 2, y + h + 3, w + 4, 1);
     }
@@ -194,17 +235,37 @@
       }
       return;
     }
-    // цегляна кладка
-    c.fillStyle = 'rgba(0,0,0,.13)';
-    for (k = 0, i = y + 5; i < y + h - 4; i += 6, k++) {
-      c.fillRect(x + 1, i, w - 2, 1);
-      for (px = x + 3 + (k % 2) * 5; px < x + w - 2; px += 10) c.fillRect(px, i + 1, 1, 5);
+    // візерунок стіни залежить від міста
+    var pat = T.pat || 'brick';
+    if (pat === 'brick') {
+      c.fillStyle = 'rgba(0,0,0,.13)';
+      for (k = 0, i = y + 5; i < y + h - 4; i += 6, k++) {
+        c.fillRect(x + 1, i, w - 2, 1);
+        for (px = x + 3 + (k % 2) * 5; px < x + w - 2; px += 10) c.fillRect(px, i + 1, 1, 5);
+      }
+    } else if (pat === 'stone') {
+      c.fillStyle = 'rgba(0,0,0,.10)';
+      for (k = 0, i = y + 9; i < y + h - 4; i += 12, k++) {
+        c.fillRect(x + 1, i, w - 2, 1);
+        for (px = x + 6 + (k % 2) * 10; px < x + w - 2; px += 20) c.fillRect(px, i + 1, 1, 11);
+      }
+    } else if (pat === 'stripe') {
+      c.fillStyle = 'rgba(0,0,0,.10)';
+      for (px = x + 4; px < x + w - 3; px += 6) c.fillRect(px, y + 4, 1, h - 8);
+    } else if (pat === 'board') {
+      c.fillStyle = 'rgba(0,0,0,.10)';
+      for (i = y + 6; i < y + h - 4; i += 4) c.fillRect(x + 1, i, w - 2, 1);
+    } else if (pat === 'tiles') {
+      c.fillStyle = 'rgba(255,255,255,.2)';
+      for (k = 0, i = y + 4; i < y + h - 4; i += 6, k++)
+        for (px = x + 3 + (k % 2) * 3; px < x + w - 4; px += 6) c.fillRect(px, i, 3, 3);
     }
     // карниз, пояс і бокові грані
     c.fillStyle = T.light; c.fillRect(x, y, w, 3); c.fillRect(x, y, 2, h);
     c.fillStyle = T.dark; c.fillRect(x, y + 3, w, 1); c.fillRect(x, y + h - 3, w, 3); c.fillRect(x + w - 3, y, 3, h);
     var sd = T.style, ww = 12, wh = 22, wy = y + 13;
     if (sd === 'grid') ww = 18;
+    if (sd === 'shutter') ww = 10;
     if (sd === 'tower') { ww = 10; wh = 14; }
     if (sd === 'shop') {
       wh = 20; wy = y + 15;
@@ -214,7 +275,18 @@
       }
       c.fillStyle = T.dark; c.fillRect(x + 2, y + 12, w - 5, 1);
     }
-    var pitch = ww + (sd === 'tower' ? 6 : 8);
+    if (sd === 'ribbon') { // стрічкові вікна по всій ширині
+      for (k = 0; k < 2; k++) {
+        var ry = y + 8 + k * 18;
+        c.fillStyle = T.frame; c.fillRect(x + 4, ry - 1, w - 8, 14);
+        c.fillStyle = T.win; c.fillRect(x + 5, ry, w - 10, 12);
+        c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x + 5, ry, w - 10, 3);
+        c.fillStyle = T.frame;
+        for (px = x + 13; px < x + w - 6; px += 8) c.fillRect(px, ry, 1, 12);
+      }
+      return;
+    }
+    var pitch = ww + (sd === 'tower' ? 6 : sd === 'shutter' ? 12 : 8);
     var n = Math.floor((w - 10 + pitch - ww) / pitch); if (n < 1 && w >= ww + 6) n = 1;
     var sx0 = x + Math.round((w - (n * pitch - (pitch - ww))) / 2);
     for (i = 0; i < n; i++) {
@@ -228,8 +300,9 @@
   function drawRoof(c, x, y, w, T, gold) {
     x = Math.round(x); y = Math.round(y); w = Math.round(w);
     if (gold) T = Object.assign({}, T, { roof: '#d9a514', dark: '#a8780a', light: '#ffe680' });
-    var r, rw, mid = x + ((w / 2) | 0), sd = T.style, top = 6;
-    if (sd === 'arch') {
+    var r, rw, mid = x + ((w / 2) | 0), sd = T.style, top = 6, k, rad, by, bw;
+    var rf = T.rf || (sd === 'arch' ? 'gable' : sd === 'tower' ? 'antenna' : 'flat');
+    if (rf === 'gable') {
       if (w > 30) { c.fillStyle = T.dark; c.fillRect(x + w - 14, y - 16, 5, 12); c.fillStyle = T.light; c.fillRect(x + w - 14, y - 16, 5, 1); }
       for (r = 0; r < 10; r++) {
         rw = w + 4 - 6 * r;
@@ -238,15 +311,48 @@
         c.fillRect(x - 2 + 3 * r, y - 2 - 2 * r, rw, 2);
         top = 2 + 2 * r + 2;
       }
-    } else if (sd === 'tower') {
+    } else if (rf === 'antenna') {
       c.fillStyle = T.roof; c.fillRect(x + 2, y - 3, Math.max(1, w - 4), 3);
       c.fillStyle = gold ? '#ffe680' : '#cfd6dc'; c.fillRect(mid, y - 18, 2, 15);
       c.fillStyle = '#f33'; c.fillRect(mid - 1, y - 20, 4, 3);
       top = 22;
+    } else if (rf === 'pagoda') {
+      c.fillStyle = T.dark; c.fillRect(x + 3, y - 10, w - 6, 6);
+      c.fillStyle = T.wall; c.fillRect(x + 4, y - 9, w - 8, 4);
+      c.fillStyle = T.roof; c.fillRect(x - 5, y - 4, w + 10, 3); c.fillRect(x - 7, y - 6, 3, 2); c.fillRect(x + w + 4, y - 6, 3, 2);
+      c.fillStyle = T.light; c.fillRect(x - 5, y - 4, w + 10, 1);
+      c.fillStyle = T.roof; c.fillRect(x - 1, y - 13, w + 2, 3); c.fillRect(x - 3, y - 15, 3, 2); c.fillRect(x + w, y - 15, 3, 2);
+      c.fillStyle = T.light; c.fillRect(x - 1, y - 13, w + 2, 1);
+      c.fillStyle = T.roof; c.fillRect(mid - 2, y - 17, 4, 4);
+      c.fillStyle = gold ? '#ffe680' : '#cfd6dc'; c.fillRect(mid, y - 23, 1, 6);
+      top = 24;
+    } else if (rf === 'dome') {
+      rad = Math.min((w / 2 | 0) - 2, 15); by = y - 4;
+      c.fillStyle = T.dark; c.fillRect(x + 2, y - 4, w - 4, 4);
+      c.fillStyle = T.light; c.fillRect(x + 2, y - 4, w - 4, 1);
+      for (k = 0; k <= rad; k++) {
+        rw = Math.max(2, Math.round(Math.sqrt(rad * rad - k * k) * 2));
+        c.fillStyle = T.roof; c.fillRect(mid - (rw / 2 | 0), by - 1 - k, rw, 1);
+        if (rw > 6) { c.fillStyle = T.light; c.fillRect(mid - (rw / 2 | 0) + 2, by - 1 - k, 1, 1); }
+      }
+      c.fillStyle = T.dark; c.fillRect(mid, by - rad - 6, 1, 5);
+      c.fillStyle = gold ? '#ffe680' : '#ffd23f'; c.fillRect(mid - 1, by - rad - 8, 3, 2);
+      top = rad + 12;
+    } else if (rf === 'spire') {
+      c.fillStyle = T.roof; c.fillRect(x - 2, y - 4, w + 4, 4);
+      c.fillStyle = T.light; c.fillRect(x - 2, y - 4, w + 4, 1);
+      bw = Math.round(w * 0.5);
+      for (k = 0; k < 16; k++) {
+        rw = Math.max(2, Math.round((1 - k / 16) * (bw + 4)));
+        c.fillStyle = k % 2 ? T.roof : T.dark;
+        c.fillRect(mid - (rw / 2 | 0), y - 6 - k * 2, rw, 2);
+      }
+      c.fillStyle = gold ? '#ffe680' : '#cfd6dc'; c.fillRect(mid, y - 42, 1, 6);
+      top = 42;
     } else {
       c.fillStyle = T.roof; c.fillRect(x - 2, y - 4, w + 4, 4);
       c.fillStyle = T.light; c.fillRect(x - 2, y - 4, w + 4, 1);
-      if (sd === 'grid') { c.fillStyle = '#9aa7b0'; c.fillRect(x + w - 16, y - 10, 10, 6); c.fillStyle = '#6c7780'; c.fillRect(x + w - 16, y - 5, 10, 1); }
+      if (sd === 'grid' || sd === 'ribbon') { c.fillStyle = '#9aa7b0'; c.fillRect(x + w - 16, y - 10, 10, 6); c.fillStyle = '#6c7780'; c.fillRect(x + w - 16, y - 5, 10, 1); }
       else { c.fillStyle = '#8a6a4a'; c.fillRect(x + 8, y - 13, 10, 8); c.fillStyle = '#5a4430'; c.fillRect(x + 9, y - 6, 2, 2); c.fillRect(x + 15, y - 6, 2, 2); }
       top = 14;
     }
@@ -407,20 +513,39 @@
     if (id) $('#' + id).classList.add('on');
   }
 
-  function startGame(mode, type, plot) {
+  function startGame(mode, type, plot, rec) {
     type = type || 0;
-    if (plot == null) plot = PLOTS.indexOf(type);
+    if (plot == null) plot = type * PER;
+    if (mode === 'record' && !rec) st.rec = null;
     show(null);
     view = 'game'; paused = false;
     $('#btn-pause').classList.remove('hidden');
     G = {
       mode: mode, type: type, plot: plot, gold: false, roofT: 0, roofLanded: false, floors: [], curW: BASEW, combo: 0, maxCombo: 0, score: 0, perfects: 0,
-      lives: 3, target: mode === 'city' ? TYPES[type].floors : 0,
+      lives: 3, target: mode === 'city' ? FLOORS[type] : 0, city: st.cur, bad: 0, best0: st.best,
       state: 'ready', t: 0, ph: -Math.PI / 2, swing: 0, appear: 0, camX: 0, camY: 0,
       shake: 0, sway: 0, swayT: 0, instab: 0, swPh: 0, swAmp: 0, crowd: [], people: 0, parts: [], pieces: [], texts: [], drop: null, miss: null,
       wait: 0, newB: [], over: false
     };
+    if (rec) restoreRec(G, rec);
+    CBAudio.setTrack(mode === 'city' ? CITY.id : 'classic');
     ensureMusic();
+  }
+
+  // збережена гра на рекорд: можна вийти й продовжити з того ж місця
+  function saveRec() {
+    var g = G;
+    if (!g || g.mode !== 'record' || g.over || !g.floors.length) return;
+    st.rec = { f: g.floors.map(function (a) { return [Math.round(a.x * 10) / 10, a.w, a.pf ? 1 : 0]; }),
+      s: g.score, l: g.lives, p: g.perfects, c: g.combo, mc: g.maxCombo, pe: g.people, i: Math.round(g.instab * 1000) / 1000 };
+    saveLocal();
+  }
+  function restoreRec(g, r) {
+    g.floors = r.f.map(function (a) { return { x: a[0], w: a[1], tier: 'rec', pf: !!a[2] }; });
+    g.score = r.s | 0; g.lives = clamp(r.l | 0, 1, 3); g.perfects = r.p | 0; g.combo = r.c | 0;
+    g.maxCombo = r.mc | 0; g.people = r.pe | 0; g.instab = r.i || 0;
+    var n = g.floors.length, last = g.floors[n - 1] || BASE;
+    g.camX = last.x; g.camY = Math.max(0, H * 0.66 - ((H - 34) - n * FH));
   }
 
   function dropBlock() {
@@ -458,13 +583,14 @@
     var ov = Math.min(bx + bw / 2, px + prev.w / 2) - Math.max(bx - bw / 2, px - prev.w / 2);
     g.drop = null;
     // блок суцільний: він або стає на місце, або падає повністю
-    if (ov < bw * 0.5) { doMiss(bx, bw, d.tier, off, n * FH); return; }
+    if (ov < bw * 0.55) { doMiss(bx, bw, d.tier, off, n * FH); return; }
 
-    var perfect = Math.abs(off) <= 4;
+    var perfect = Math.abs(off) <= (g.mode === 'city' ? 6 : 4);
+    if (!perfect) g.bad++;
     var nx = (perfect ? px : bx) - g.swAmp * Math.sin(g.swPh); // положення спокою нового поверху
     g.floors.push({ x: nx, w: bw, tier: d.tier, pf: perfect });
     if (perfect) g.instab *= 0.6;
-    else g.instab = Math.min(1, g.instab + 0.1 + Math.abs(off) / (bw / 2) * 0.35);
+    else g.instab = Math.min(1, g.instab + 0.12 + Math.abs(off) / (bw / 2) * 0.4);
     var cnt = g.floors.length;
 
     if (perfect) { g.combo++; g.perfects++; } else g.combo = 0;
@@ -490,11 +616,12 @@
     g.shake = Math.max(g.shake, perfect ? 1.2 : 0.8);
 
     if (g.mode === 'city' && cnt >= g.target) {
-      // золотий дах: без втрачених життів і хоча б половина поверхів влучена ідеально
-      g.gold = g.lives === 3 && g.perfects >= Math.ceil(g.target / 2);
+      // золотий дах: не більше двох нерівних блоків (промах теж рахується)
+      g.gold = g.bad <= BADMAX;
       g.state = 'complete'; g.wait = 2.4; g.roofT = 0; g.roofLanded = false;
     } else {
       g.state = 'ready'; g.appear = 0; g.ph = -Math.PI / 2;
+      saveRec();
     }
   }
 
@@ -504,7 +631,8 @@
 
   function doMiss(bx, bw, tier, off, wy) {
     var g = G;
-    g.lives--; g.combo = 0; g.state = 'miss'; g.wait = 0.9; g.shake = 6;
+    g.lives--; g.bad++; g.combo = 0; g.state = 'miss'; g.wait = 0.9; g.shake = 6;
+    saveRec();
     var dir = off >= 0 ? 1 : -1;
     g.miss = { x: bx, w: bw, wy: wy, vy: 60, vx: dir * 70, rot: 0, vr: dir * 3, tier: tier };
     addText(g, bx, wy + 20, t('miss'), '#ff6a6a');
@@ -512,47 +640,53 @@
     haptic('heavy'); haptic('error');
   }
 
-  function commitRecord() {
+  function commitRecord(final) {
     var g = G, isRec = false;
-    if (!g || g.mode !== 'record' || g.committed) return false;
-    g.committed = true;
-    if (g.score > st.best) { st.best = g.score; isRec = g.score > 0; }
+    if (!g || g.mode !== 'record') return false;
+    isRec = g.score > g.best0 && g.score > 0;
+    if (g.score > st.best) st.best = g.score;
     if (g.floors.length > st.bestH) st.bestH = g.floors.length;
-    if (g.score > 0) {
-      st.hist.push({ s: g.score, d: Date.now() });
-      st.hist.sort(function (a, b) { return b.s - a.s; });
-      st.hist = st.hist.slice(0, 5);
+    if (final) {
+      if (g.committed) return isRec;
+      g.committed = true;
+      if (g.score > 0) {
+        st.hist.push({ s: g.score, d: Date.now() });
+        st.hist.sort(function (a, b) { return b.s - a.s; });
+        st.hist = st.hist.slice(0, 5);
+      }
     }
     save();
     return isRec;
   }
 
   function finish(done) {
-    var g = G, earned = 0, isRec = false;
+    var g = G, isRec = false;
     g.state = 'over'; g.over = true;
     $('#btn-pause').classList.add('hidden');
     if (g.mode === 'record') {
-      isRec = commitRecord();
+      st.rec = null;
+      isRec = commitRecord(true);
     } else {
       if (done) {
-        var res = Math.round(g.target * RES[g.type] * (g.gold ? 1 : 0.6)), old = st.plots[g.plot], oldRes = old ? old[2] : 0;
-        var before = TYPES.map(function (_, ty) { return typeUnlocked(ty); });
-        if (res > oldRes) st.plots[g.plot] = [g.target, g.gold ? 1 : 0, res];
+        var res = Math.round(g.target * RES[g.type] * (g.gold ? 1 : 0.6)), pl = plots(g.city), old = pl[g.plot], oldRes = old ? old[2] : 0;
+        var wasDone = cityDone(g.city), before = [], ty;
+        for (ty = 0; ty < NTY; ty++) before[ty] = typeUnlocked(ty);
+        if (res > oldRes) pl[g.plot] = [g.target, g.gold ? 1 : 0, res];
         g.res = res; g.gain = Math.max(0, res - oldRes);
-        TYPES.forEach(function (_, ty) { if (!before[ty] && typeUnlocked(ty)) g.newB.push(ty); });
+        for (ty = 0; ty < NTY; ty++) if (!before[ty] && typeUnlocked(ty)) g.newB.push(ty);
+        g.cityDone = !wasDone && cityDone(g.city);
         st.stars = goldCount();
       }
       save();
     }
     if (isRec || done) haptic('success');
-    showOver(done, isRec, earned);
+    showOver(done, isRec);
     flushCloud();
   }
 
-  function showOver(done, isRec, earned) {
+  function showOver(done, isRec) {
     var g = G;
-    var cityDone = g.mode === 'city' && done && totalRes() >= TARGET;
-    var title = g.mode === 'record' ? (isRec ? t('new_record') : t('game_over')) : (cityDone ? t('city_done') : done ? (g.gold ? t('roof_gold') : t('roof_plain')) : t('building_failed'));
+    var title = g.mode === 'record' ? (isRec ? t('new_record') : t('game_over')) : (g.cityDone ? t('city_done') : done ? (g.gold ? t('roof_gold') : t('roof_plain')) : t('building_failed'));
     $('#ov-title').textContent = title;
     var L = $('#ov-lines'); L.innerHTML = '';
     var add = function (s, cls) { var d = document.createElement('div'); d.textContent = s; if (cls) d.className = cls; L.appendChild(d); };
@@ -563,15 +697,18 @@
       add(t('best') + ': ' + st.best);
     } else {
       add(t('floors') + ': ' + g.floors.length + '/' + g.target);
-      add(t('people') + ': ' + g.people);
+      add(t('uneven') + ': ' + g.bad);
       if (done) {
         add(t('res_gain', { n: g.gain }), 'gold');
         add(t('residents') + ': ' + totalRes() + ' / ' + TARGET, 'gold');
         if (!g.gold) add(t('star_hint'));
-        if (cityDone) add(t('city_done_sub'), 'gold');
+        if (g.newB.length) add('★ ' + t('unlock_type'), 'gold');
+        if (g.cityDone) {
+          add(t('city_done_sub'), 'gold');
+          if (g.city + 1 < CITIES.length) add('★ ' + t('city_unlocked', { n: cname(g.city + 1) }), 'gold');
+        }
       }
     }
-    g.newB.forEach(function (i) { add('★ ' + t('new_building') + ' ' + t('tp_' + TYPES[i].id), 'gold'); });
     $('#ov-city').classList.toggle('hidden', g.mode !== 'city');
     show('scr-over');
   }
@@ -582,8 +719,8 @@
     g.sway *= Math.max(0, 1 - dt * 2.2);
     g.shake = Math.max(0, g.shake - dt * 14);
     var n = g.floors.length, prev = n ? g.floors[n - 1] : BASE;
-    var hf = clamp((n - 4) / 22, 0, 1);
-    g.swAmp += (14 * (0.12 + 0.88 * g.instab) * hf - g.swAmp) * Math.min(1, dt * 1.5);
+    var hf = clamp((n - 4) / 18, 0, 1);
+    g.swAmp += (20 * (0.12 + 0.88 * g.instab) * hf - g.swAmp) * Math.min(1, dt * 1.5);
     g.swPh += dt * Math.PI * 2 / 2.4;
     updateCrowd(g, dt);
     g.instab = Math.max(0, g.instab - dt * 0.02);
@@ -594,9 +731,11 @@
 
     if (g.state === 'ready') {
       g.appear = Math.min(1, g.appear + dt * 4);
-      var amp = Math.min(40, 27 + n * 0.6);
-      var per = g.mode === 'city' ? Math.max(2.8, 3.6 - n * 0.04) : Math.max(2.5, 3.4 - n * 0.03);
-      g.ph += Math.PI * 2 / per * dt;
+      var amp, per, ty = g.mode === 'city' ? g.type : 3;
+      if (g.mode === 'city') { amp = Math.min(44, 28 + n * 0.7 + ty * 0.8); per = Math.max(2.3, 3.5 - n * 0.05 - ty * 0.12); }
+      else { amp = Math.min(46, 29 + n * 0.8); per = Math.max(2.1, 3.3 - n * 0.04); }
+      var spd = 1 + 0.2 * Math.sin(g.t * 1.7) * clamp((n - 4) / 10, 0, 1); // кран то прискорюється, то сповільнюється
+      g.ph += Math.PI * 2 / per * dt * spd;
       g.swing = Math.sin(g.ph) * amp;
     } else if (g.state === 'drop') {
       var d = g.drop;
@@ -661,7 +800,8 @@
     var prog = 0;
     ctx.save();
     if (g.shake > 0) ctx.translate(Math.round(rnd(-g.shake, g.shake) * 0.5), Math.round(rnd(-g.shake, g.shake) * 0.5));
-    drawSky('#6fc8f5', '#e4f6ff', 0, g.camY, dt);
+    var cz = g.mode === 'city' ? CITY : null;
+    drawSky(cz ? cz.sky[0] : '#6fc8f5', cz ? cz.sky[1] : '#e4f6ff', 0, g.camY, dt);
 
     var gy = Math.round(ground + g.camY);
     var prev = n ? g.floors[n - 1] : BASE;
@@ -671,8 +811,8 @@
     drawSkyline(ground + g.camY * 0.6, g.camX * 0.25);
     if (gy < H) {
       ctx.fillStyle = '#7a4b26'; ctx.fillRect(0, gy, W, H - gy + 1);
-      ctx.fillStyle = '#3fae3f'; ctx.fillRect(0, gy, W, 4);
-      ctx.fillStyle = '#2b8a2b'; ctx.fillRect(0, gy + 4, W, 1);
+      ctx.fillStyle = cz ? cz.gr : '#3fae3f'; ctx.fillRect(0, gy, W, 4);
+      ctx.fillStyle = cz ? CV.g2 : '#2b8a2b'; ctx.fillRect(0, gy + 4, W, 1);
       for (var k = -8; k <= 8; k++) {
         var tx0 = sx(k * 83 + 30);
         if (tx0 < -10 || tx0 > W + 10) continue;
@@ -704,7 +844,7 @@
     }
     if (g.state === 'complete' || (g.over && g.mode === 'city' && n >= g.target && g.target)) {
       var ru = g.state === 'complete' ? Math.min(1, g.roofT / 0.7) : 1;
-      if (n) drawRoof(ctx, topX, topY - Math.round(150 * (1 - ru * ru)), topW, TYPES[g.type], g.gold);
+      if (n) drawRoof(ctx, topX, topY - Math.round(150 * (1 - ru * ru)), topW, CT[g.type], g.gold);
     }
 
     // кран і блок
@@ -744,12 +884,12 @@
 
     // HUD
     var l1 = t('score') + ' ' + g.score, l2 = t('floors') + ' ' + n + (g.target ? '/' + g.target : '');
-    var l3 = g.mode === 'city' ? '★ ' + g.perfects + '/' + Math.ceil(g.target / 2) : '';
+    var l3 = g.mode === 'city' ? (g.bad > BADMAX ? t('gold_lost') : t('uneven') + ' ' + g.bad + '/' + BADMAX) : '';
     var lw = Math.max(tw(l1, 15), tw(l2, 12), l3 ? tw(l3, 12) : 0) + 10, lh = 38 + (l3 ? 15 : 0) + (g.combo > 1 ? 14 : 0);
     panel(3, 3, lw, lh);
     tx(l1, 8, 6, '#fff', 'left', 15);
     tx(l2, 8, 25, '#cfe8ff', 'left', 12);
-    if (l3) tx(l3, 8, 40, g.perfects >= Math.ceil(g.target / 2) ? '#ffd23f' : '#ffe9a0', 'left', 12);
+    if (l3) tx(l3, 8, 40, g.bad > BADMAX ? '#ff8a8a' : g.bad === BADMAX ? '#ffb86a' : '#ffe9a0', 'left', 12);
     if (g.combo > 1) tx('x' + g.combo + ' ★', 8, 40 + (l3 ? 15 : 0), '#ffd23f', 'left', 13);
     var hs = ''; for (i = 0; i < g.lives; i++) hs += '♥';
     var bs = t('best') + ' ' + st.best, rw = Math.max(tw(hs, 15), g.mode === 'record' ? tw(bs, 12) : 0) + 10;
@@ -783,20 +923,21 @@
   }
 
   // ---------------------------------------------------------------- місто
-  var PLOT = 50, CX0 = 14, CH = 12, CBW = 40;
-  var camCity = 0, drag = null, mapToast = null;
+  var PLOT = 50, CX0 = 14, CBW = 40;
+  var camCity = 0, drag = null, mapToast = null, demoArm = 0;
+  function chv() { return clamp(Math.floor((H - 52 - 90) / 21), 6, 12); }
   function plotX0(i) { return CX0 + i * PLOT + (PLOT - CBW) / 2; }
   function plotX(i) { return Math.round(plotX0(i) - camCity); }
   function cityMaxCam() { return Math.max(0, CX0 * 2 + PLOTS.length * PLOT - W); }
   function centerCity() {
-    var k = 0, i;
-    for (i = 0; i < PLOTS.length; i++) { k = i; if (!st.plots[i] && typeUnlocked(PLOTS[i])) break; }
+    var k = 0, i, pl = plots();
+    for (i = 0; i < PLOTS.length; i++) { k = i; if (!pl[i] && typeUnlocked(PLOTS[i])) break; }
     camCity = clamp(plotX0(k) + CBW / 2 - W / 2, 0, cityMaxCam());
   }
 
   // контейнер на ділянці: світиться кольором будинку, який тут треба збудувати
   function drawContainer(bx, gy, i) {
-    var ty = PLOTS[i], T = TYPES[ty], open = typeUnlocked(ty), pulse = 0.5 + 0.5 * Math.sin(tNow * 4 + i), r;
+    var ty = PLOTS[i], T = CT[ty], open = cityUnlocked(st.cur) && typeUnlocked(ty), pulse = 0.5 + 0.5 * Math.sin(tNow * 4 + i), r;
     ctx.fillStyle = '#b8a77a'; ctx.fillRect(bx - 2, gy - 1, CBW + 4, 3);
     if (open) { ctx.globalAlpha = 0.15 + 0.2 * pulse; ctx.fillStyle = T.light; ctx.fillRect(bx - 3, gy - 30, CBW + 6, 31); ctx.globalAlpha = 1; }
     ctx.fillStyle = '#2e353c'; ctx.fillRect(bx + 1, gy - 26, CBW - 2, 26);
@@ -815,44 +956,46 @@
   }
 
   function drawMapHud() {
-    var total = totalRes(), p = Math.min(1, total / TARGET), w;
-    panel(70, 6, 164, 36);
-    tx(t('residents') + ' ' + total + '/' + TARGET, 76, 8, '#fff', 'left', 12);
-    ctx.fillStyle = '#000'; ctx.fillRect(75, 27, 154, 10);
-    ctx.fillStyle = '#4a5560'; ctx.fillRect(76, 28, 152, 8);
-    ctx.fillStyle = total >= TARGET ? '#ffd23f' : '#7dff7d'; ctx.fillRect(76, 28, Math.round(152 * p), 8);
-    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(76, 28, Math.round(152 * p), 2);
-    if (total >= TARGET) tx('★ ' + t('city_done') + ' ★', W / 2, 52, '#ffd23f', 'center', 14);
+    var total = totalRes(), p = Math.min(1, total / TARGET), w, open = cityUnlocked(st.cur);
+    panel(6, 32, 228, 30);
+    tx(t('residents') + ' ' + total + '/' + TARGET, 12, 34, '#fff', 'left', 12);
+    ctx.fillStyle = '#000'; ctx.fillRect(11, 50, 218, 9);
+    ctx.fillStyle = '#4a5560'; ctx.fillRect(12, 51, 216, 7);
+    ctx.fillStyle = total >= TARGET ? '#ffd23f' : '#7dff7d'; ctx.fillRect(12, 51, Math.round(216 * p), 7);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(12, 51, Math.round(216 * p), 2);
+    if (!open) tx(t('city_locked'), W / 2, 68, '#ffb86a', 'center', 11);
+    else if (total >= TARGET) tx('★ ' + t('city_done') + ' ★', W / 2, 68, '#ffd23f', 'center', 14);
     if (mapToast && mapToast.t > 0) {
       w = tw(mapToast.s, 11) + 14;
-      panel(Math.round(W / 2 - w / 2), Math.round(H * 0.32), w, 20);
-      tx(mapToast.s, W / 2, Math.round(H * 0.32) + 4, '#fff', 'center', 11);
+      panel(Math.round(W / 2 - w / 2), Math.round(H * 0.34), w, 20);
+      tx(mapToast.s, W / 2, Math.round(H * 0.34) + 4, '#fff', 'center', 11);
     }
   }
 
   function drawCity(dt) {
-    var gy = H - 52, i, x;
-    drawSky('#6fc8f5', '#e4f6ff', 0, 0, dt);
+    var gy = H - 52, i, x, ch = chv();
+    drawSky(CITY.sky[0], CITY.sky[1], 0, 0, dt);
     // пагорби
     for (x = 0; x < W; x += 4) {
       var h1 = 22 + 10 * Math.sin((x + camCity * 0.3) / 38) + 6 * Math.sin((x + camCity * 0.3) / 15);
-      ctx.fillStyle = '#8fd48f'; ctx.fillRect(x, Math.round(gy - h1), 4, Math.round(h1));
+      ctx.fillStyle = CV.h1; ctx.fillRect(x, Math.round(gy - h1), 4, Math.round(h1));
       var h2 = 12 + 7 * Math.sin((x + camCity * 0.6) / 26 + 2);
-      ctx.fillStyle = '#62b862'; ctx.fillRect(x, Math.round(gy - h2), 4, Math.round(h2));
+      ctx.fillStyle = CV.h2; ctx.fillRect(x, Math.round(gy - h2), 4, Math.round(h2));
     }
-    ctx.fillStyle = '#3fae3f'; ctx.fillRect(0, gy, W, 6);
+    ctx.fillStyle = CITY.gr; ctx.fillRect(0, gy, W, 6);
     ctx.fillStyle = '#4b4b55'; ctx.fillRect(0, gy + 6, W, 14);
     ctx.fillStyle = '#e8e8a0';
     for (x = -((camCity | 0) % 16); x < W; x += 16) ctx.fillRect(x, gy + 12, 8, 2);
     ctx.fillStyle = '#7a4b26'; ctx.fillRect(0, gy + 20, W, H - gy);
 
+    var pl = plots();
     for (i = 0; i < PLOTS.length; i++) {
       var bx = plotX(i);
       if (bx > W || bx + CBW < 0) continue;
-      var pl = st.plots[i], T = TYPES[PLOTS[i]], k;
-      if (pl) {
-        for (k = 0; k < pl[0]; k++) drawFloor(ctx, bx, gy - (k + 1) * CH, CBW, CH, T, k);
-        drawRoof(ctx, bx, gy - pl[0] * CH, CBW, T, !!pl[1]);
+      var p = pl[i], T = CT[PLOTS[i]], k;
+      if (p) {
+        for (k = 0; k < p[0]; k++) drawFloor(ctx, bx, gy - (k + 1) * ch, CBW, ch, T, k);
+        drawRoof(ctx, bx, gy - p[0] * ch, CBW, T, !!p[1]);
       } else drawContainer(bx, gy, i);
     }
     // машинки
@@ -867,13 +1010,41 @@
   }
 
   function updateMap() {
-    $('#map-info').textContent = '';
-    $('#map-hint').textContent = t('map_tap');
+    var open = cityUnlocked(st.cur), has = plots().some(Boolean);
+    $('#map-info').textContent = (st.cur + 1) + '/' + CITIES.length + '  ' + cname(st.cur) + (open ? '' : '  ✖');
+    $('#map-hint').textContent = open ? t('map_tap') : '';
+    $('#mp-prev').disabled = st.cur <= 0;
+    $('#mp-next').disabled = st.cur >= CITIES.length - 1;
+    var dm = $('#mp-demo');
+    dm.classList.toggle('hidden', !(open && has && !cityDone(st.cur)));
+    dm.textContent = t('demolish');
+    demoArm = 0;
     mapToast = null;
   }
 
+  function viewCity(c) {
+    c = clamp(c, 0, CITIES.length - 1);
+    if (c === st.cur) return;
+    setCity(c); saveLocal();
+    CBAudio.setTrack(CITY.id); ensureMusic();
+    updateMap(); centerCity();
+  }
+
+  function demolish() {
+    var dm = $('#mp-demo');
+    if (!demoArm || Date.now() - demoArm > 3000) {
+      demoArm = Date.now(); dm.textContent = t('demolish_ok');
+      setTimeout(function () { if (view === 'map' && demoArm) { demoArm = 0; dm.textContent = t('demolish'); } }, 3100);
+      return;
+    }
+    st.cs[st.cur] = emptyCity(); st.stars = goldCount(); save();
+    updateMap(); centerCity();
+    mapToast = { s: t('demolished'), t: 2 }; haptic('heavy');
+  }
+
   function tapPlot(i) {
-    var ty = PLOTS[i], pl = st.plots[i];
+    var ty = PLOTS[i], pl = plots()[i];
+    if (!cityUnlocked(st.cur)) { mapToast = { s: t('city_locked'), t: 2.4 }; haptic('error'); return; }
     if (!typeUnlocked(ty)) { mapToast = { s: t('plot_locked'), t: 2.4 }; haptic('error'); return; }
     if (pl && pl[1]) { mapToast = { s: t('roof_gold'), t: 1.6 }; haptic('light'); return; }
     haptic('medium');
@@ -884,7 +1055,7 @@
     var lx = (e.clientX - rc.left) * W / rc.width, ly = (e.clientY - rc.top) * H / rc.height;
     for (i = 0; i < PLOTS.length; i++) {
       bx = plotX(i);
-      if (lx < bx - 3 || lx > bx + CBW + 3 || ly < gy - 175 || ly > gy + 24) continue;
+      if (lx < bx - 3 || lx > bx + CBW + 3 || ly < gy - (17 * chv() + 45) || ly > gy + 24) continue;
       tapPlot(i); return;
     }
   }
@@ -898,17 +1069,24 @@
   function updateMenu() {
     $('#m-best').textContent = st.best;
     $('#m-stars').textContent = st.stars;
+    var has = !!st.rec;
+    $('#m-resume').classList.toggle('hidden', !has);
+    if (has) $('#m-resume').textContent = t('continue_game') + ' · ' + st.rec.f.length;
+    $('#m-rec').textContent = has ? t('new_game') : t('mode_record');
     $('#m-cloud').textContent = !CBCloud.enabled || !CBCloud.online ? t('cloud_off') : t('cloud_on');
   }
 
   function go(n) {
     $('#btn-pause').classList.add('hidden');
     paused = false;
-    if (n === 'record') { startGame('record'); return; }
+    if (n === 'record') { st.rec = null; startGame('record'); return; }
     if (n === 'menu') {
-      if (G && !G.over) commitRecord();
-      view = 'menu'; G = null; updateMenu(); centerCity(); show('scr-menu');
-    } else if (n === 'map') { view = 'map'; if (G && !G.over) commitRecord(); G = null; updateMap(); centerCity(); show('scr-map'); }
+      if (G && !G.over) { commitRecord(false); saveRec(); }
+      view = 'menu'; G = null; CBAudio.setTrack('classic'); updateMenu(); centerCity(); show('scr-menu');
+    } else if (n === 'map') {
+      if (G && !G.over) { commitRecord(false); saveRec(); }
+      view = 'map'; G = null; CBAudio.setTrack(CITY.id); ensureMusic(); updateMap(); centerCity(); show('scr-map');
+    }
     else if (n === 'lb') { view = 'menu'; show('scr-lb'); loadLB(); }
     else if (n === 'set') { view = 'menu'; buildSettings(); show('scr-set'); }
   }
@@ -931,7 +1109,7 @@
       var b = document.createElement('button');
       b.className = 'lang' + (st.settings.lang === code ? ' sel' : '');
       b.textContent = CBI18N.NAMES[code];
-      b.onclick = function () { st.settings.lang = code; save(); applyLang(); buildSettings(); };
+      b.onclick = function () { st.settings.lang = code; save(); applyLang(); buildSettings(); updateMenu(); };
       L.appendChild(b);
     });
   }
@@ -967,6 +1145,10 @@
     if (go_) go(go_);
   });
 
+  $('#m-resume').onclick = function () { if (st.rec) startGame('record', 0, null, st.rec); };
+  $('#mp-prev').onclick = function () { viewCity(st.cur - 1); };
+  $('#mp-next').onclick = function () { viewCity(st.cur + 1); };
+  $('#mp-demo').onclick = demolish;
   $('#set-sound').onclick = function () { st.settings.sound = !st.settings.sound; CBAudio.setSound(st.settings.sound); if (st.settings.sound) ensureMusic(); save(); buildSettings(); };
   $('#set-vibe').onclick = function () { st.settings.vibe = !st.settings.vibe; save(); buildSettings(); haptic('medium'); };
   $('#set-full').onclick = function () {
@@ -1039,6 +1221,7 @@
   applyLang();
   resize();
   st.stars = goldCount();
+  updateMenu();
   go('menu');
   requestAnimationFrame(frame);
 
@@ -1048,5 +1231,6 @@
 
   // для налагодження з консолі
   window.CityBloxx = { startGame: startGame, dropBlock: dropBlock, go: go, state: function () { return G; }, st: st,
-    plotPos: function (i) { return { x: plotX(i) + CBW / 2, y: H - 52 - 14 }; }, totalRes: totalRes, TARGET: TARGET };
+    plotPos: function (i) { return { x: plotX(i) + CBW / 2, y: H - 52 - 14 }; }, totalRes: totalRes, TARGET: TARGET,
+    cam: function (x) { camCity = clamp(x, 0, cityMaxCam()); }, viewCity: viewCity, cityDone: cityDone, cityUnlocked: cityUnlocked, CITIES: CITIES, plots: plots };
 })();

@@ -14,7 +14,7 @@
       building_done: 'Будинок збудовано!', building_failed: 'Будівництво провалено',
       new_building: 'Новий будинок:', choose_building: 'Обери будинок',
       floors_n: 'Поверхів: {n}', locked_prev: 'Збудуй попередній будинок',
-      star_hint: 'Золотий дах: без втрачених життів і хоча б половина поверхів ідеально',
+      star_hint: "Золотий дах: не більше двох нерівних блоків",
       pop: 'Населення', buildings: 'Будинків',
       city_empty: 'Місто порожнє. Збудуй перший будинок!', swipe_hint: 'Свайпай, щоб оглянути місто',
       earned_stars: 'Зароблено зірок',
@@ -23,6 +23,7 @@
       cloud_on: 'Хмара: онлайн', cloud_off: 'Хмара: офлайн (локально)',
       loading: 'Завантаження...', lb_empty: 'Поки немає результатів',
       lb_offline: 'Офлайн: показано лише твої результати', paused: 'Пауза',
+      continue_game: "Продовжити гру", new_game: "Нова гра", uneven: "Криво", gold_lost: "Без золота", demolish: "Знести місто", demolish_ok: "Точно знести? Торкнись ще раз", demolished: "Місто знесено", city_locked: "Місто закрите: збудуй попереднє", city_unlocked: "Відкрито місто: {n}", unlock_type: "Відкрито нові будинки!",
       tp_blue: 'Блакитний дім', tp_red: 'Червоний дім', tp_green: 'Зелений дім', tp_orange: 'Помаранчевий дім'
     },
     en: {
@@ -36,7 +37,7 @@
       building_done: 'Building complete!', building_failed: 'Construction failed',
       new_building: 'New building:', choose_building: 'Choose a building',
       floors_n: 'Floors: {n}', locked_prev: 'Finish the previous building first',
-      star_hint: 'Golden roof: no lives lost and at least half the floors perfect',
+      star_hint: "Golden roof: at most two uneven blocks",
       pop: 'Population', buildings: 'Buildings',
       city_empty: 'The city is empty. Build your first building!', swipe_hint: 'Swipe to look around the city',
       earned_stars: 'Stars earned',
@@ -45,6 +46,7 @@
       cloud_on: 'Cloud: online', cloud_off: 'Cloud: offline (local)',
       loading: 'Loading...', lb_empty: 'No results yet',
       lb_offline: 'Offline: showing only your results', paused: 'Paused',
+      continue_game: "Continue game", new_game: "New game", uneven: "Uneven", gold_lost: "No gold", demolish: "Demolish city", demolish_ok: "Sure? Tap again", demolished: "City demolished", city_locked: "City locked: finish the previous one", city_unlocked: "City unlocked: {n}", unlock_type: "New houses unlocked!",
       tp_blue: 'Blue house', tp_red: 'Red house', tp_green: 'Green house', tp_orange: 'Orange house'
     },
     es: {
@@ -58,7 +60,7 @@
       building_done: '¡Edificio terminado!', building_failed: 'Construcción fallida',
       new_building: 'Nuevo edificio:', choose_building: 'Elige un edificio',
       floors_n: 'Pisos: {n}', locked_prev: 'Termina antes el edificio anterior',
-      star_hint: 'Tejado dorado: sin perder vidas y al menos la mitad de pisos perfectos',
+      star_hint: "Tejado dorado: como máximo dos bloques torcidos",
       pop: 'Población', buildings: 'Edificios',
       city_empty: 'La ciudad está vacía. ¡Construye tu primer edificio!', swipe_hint: 'Desliza para ver la ciudad',
       earned_stars: 'Estrellas ganadas',
@@ -67,6 +69,7 @@
       cloud_on: 'Nube: en línea', cloud_off: 'Nube: sin conexión (local)',
       loading: 'Cargando...', lb_empty: 'Aún no hay resultados',
       lb_offline: 'Sin conexión: solo tus resultados', paused: 'Pausa',
+      continue_game: "Continuar partida", new_game: "Nueva partida", uneven: "Torcidos", gold_lost: "Sin oro", demolish: "Demoler ciudad", demolish_ok: "¿Seguro? Toca otra vez", demolished: "Ciudad demolida", city_locked: "Ciudad bloqueada: termina la anterior", city_unlocked: "Ciudad desbloqueada: {n}", unlock_type: "¡Nuevas casas desbloqueadas!",
       tp_blue: 'Casa azul', tp_red: 'Casa roja', tp_green: 'Casa verde', tp_orange: 'Casa naranja'
     },
     de: {
@@ -80,7 +83,7 @@
       building_done: 'Gebäude fertig!', building_failed: 'Bau gescheitert',
       new_building: 'Neues Gebäude:', choose_building: 'Gebäude wählen',
       floors_n: 'Stockwerke: {n}', locked_prev: 'Baue zuerst das vorherige Gebäude',
-      star_hint: 'Goldenes Dach: kein Leben verloren und mindestens die Hälfte der Stockwerke perfekt',
+      star_hint: "Goldenes Dach: höchstens zwei schiefe Blöcke",
       pop: 'Einwohner', buildings: 'Gebäude',
       city_empty: 'Die Stadt ist leer. Baue dein erstes Gebäude!', swipe_hint: 'Wische, um die Stadt zu erkunden',
       earned_stars: 'Verdiente Sterne',
@@ -89,6 +92,7 @@
       cloud_on: 'Cloud: online', cloud_off: 'Cloud: offline (lokal)',
       loading: 'Lädt...', lb_empty: 'Noch keine Ergebnisse',
       lb_offline: 'Offline: nur deine Ergebnisse', paused: 'Pause',
+      continue_game: "Spiel fortsetzen", new_game: "Neues Spiel", uneven: "Schief", gold_lost: "Kein Gold", demolish: "Stadt abreißen", demolish_ok: "Sicher? Nochmal tippen", demolished: "Stadt abgerissen", city_locked: "Stadt gesperrt: baue erst die vorherige", city_unlocked: "Stadt freigeschaltet: {n}", unlock_type: "Neue Häuser freigeschaltet!",
       tp_blue: 'Blaues Haus', tp_red: 'Rotes Haus', tp_green: 'Grünes Haus', tp_orange: 'Oranges Haus'
     },
     fr: {
@@ -102,7 +106,7 @@
       building_done: 'Bâtiment terminé !', building_failed: 'Construction échouée',
       new_building: 'Nouveau bâtiment :', choose_building: 'Choisis un bâtiment',
       floors_n: 'Étages : {n}', locked_prev: 'Termine d’abord le bâtiment précédent',
-      star_hint: 'Toit doré : aucune vie perdue et au moins la moitié des étages parfaits',
+      star_hint: "Toit doré : au plus deux blocs de travers",
       pop: 'Population', buildings: 'Bâtiments',
       city_empty: 'La ville est vide. Construis ton premier bâtiment !', swipe_hint: 'Glisse pour explorer la ville',
       earned_stars: 'Étoiles gagnées',
@@ -111,6 +115,7 @@
       cloud_on: 'Cloud : en ligne', cloud_off: 'Cloud : hors ligne (local)',
       loading: 'Chargement...', lb_empty: 'Pas encore de résultats',
       lb_offline: 'Hors ligne : seulement tes résultats', paused: 'Pause',
+      continue_game: "Reprendre la partie", new_game: "Nouvelle partie", uneven: "De travers", gold_lost: "Plus d’or", demolish: "Démolir la ville", demolish_ok: "Sûr ? Touche encore", demolished: "Ville démolie", city_locked: "Ville verrouillée : termine la précédente", city_unlocked: "Ville débloquée : {n}", unlock_type: "Nouvelles maisons débloquées !",
       tp_blue: 'Maison bleue', tp_red: 'Maison rouge', tp_green: 'Maison verte', tp_orange: 'Maison orange'
     },
     pt: {
@@ -124,7 +129,7 @@
       building_done: 'Prédio concluído!', building_failed: 'Construção falhou',
       new_building: 'Novo prédio:', choose_building: 'Escolha um prédio',
       floors_n: 'Andares: {n}', locked_prev: 'Conclua antes o prédio anterior',
-      star_hint: 'Telhado dourado: sem perder vidas e pelo menos metade dos andares perfeitos',
+      star_hint: "Telhado dourado: no máximo dois blocos tortos",
       pop: 'População', buildings: 'Prédios',
       city_empty: 'A cidade está vazia. Construa seu primeiro prédio!', swipe_hint: 'Deslize para ver a cidade',
       earned_stars: 'Estrelas ganhas',
@@ -133,6 +138,7 @@
       cloud_on: 'Nuvem: online', cloud_off: 'Nuvem: offline (local)',
       loading: 'Carregando...', lb_empty: 'Ainda sem resultados',
       lb_offline: 'Offline: só os seus resultados', paused: 'Pausa',
+      continue_game: "Continuar jogo", new_game: "Novo jogo", uneven: "Tortos", gold_lost: "Sem ouro", demolish: "Demolir cidade", demolish_ok: "Certeza? Toque de novo", demolished: "Cidade demolida", city_locked: "Cidade bloqueada: conclua a anterior", city_unlocked: "Cidade desbloqueada: {n}", unlock_type: "Novas casas desbloqueadas!",
       tp_blue: 'Casa azul', tp_red: 'Casa vermelha', tp_green: 'Casa verde', tp_orange: 'Casa laranja'
     }
   };

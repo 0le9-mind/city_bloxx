@@ -132,11 +132,175 @@
     }
   }
 
+  // ---------------------------------------------------------------- мелодії міст
+  // Нота = ступінь гами (1..), ' вище, , нижче; '-' подовжує, '.' пауза. 8 тактів: A (0-3) + B (4-7).
+  var SC = {
+    maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], hmin: [0, 2, 3, 5, 7, 8, 11], dor: [0, 2, 3, 5, 7, 9, 10],
+    phd: [0, 1, 4, 5, 7, 8, 10], bha: [0, 1, 4, 5, 7, 8, 11], pM: [0, 2, 4, 7, 9], pm: [0, 3, 5, 7, 10],
+    ins: [0, 1, 5, 7, 8], slen: [0, 2.4, 4.8, 7.2, 9.6]
+  };
+  var QUAL = { M: [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10], M7: [0, 4, 7, 11], p: [0, 7] };
+  var TR = {
+    kyiv: { bpm: 72, root: 62, sc: 'dor', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { pad: 1, arp: 1, bs: [0] },
+      prog: '0m 0m 10M 0m 5M 0m 10M 0m',
+      mel: ['1 - 3 - 5 - 3 -', '4 - 3 - 2 - 1 -', ',7 - 2 - 4 - 2 -', '1 - - - - - . .', '4 - 6 - 8 - 6 -', '5 - 3 - 1 - 3 -', ',7 - 2 - 4 - 2 -', '1 - 3 - 1 - - -'] },
+    warsaw: { bpm: 72, root: 57, sc: 'hmin', m: 6, lead: { w: 'triangle', pl: 1 }, acc: { bs: [0], ch: [2, 4] },
+      prog: '0m 0m 5m 7 0m 8M 7 0m',
+      mel: ['3 - 5 - 8 -', '6 - 5 - 3 -', '4 - 6 - 8 -', '7 - 5 - 2 -', '8 - 10 - 8 -', '6 - 8 - 10 -', '9 - 7 - 5 -', '8 - - - - -'] },
+    prague: { bpm: 78, root: 60, sc: 'maj', m: 6, lead: { w: 'sine' }, acc: { bs: [0], ch: [2, 4], pad: 1 },
+      prog: '0M 0M 5M 7 0M 9m 7 0M',
+      mel: ['3 - 5 - 8 -', '8 - 5 - 3 -', '4 - 6 - 8 -', '7 - 5 - 2 -', '5 - 8 - 10 -', '10 - 8 - 6 -', '5 - 7 - 9 -', '8 - - - - -'] },
+    munich: { bpm: 84, root: 60, sc: 'maj', m: 8, lead: { w: 'square', vol: 0.06 }, acc: { bs: [0, 4], ch: [2, 6] },
+      prog: '0M 0M 5M 7 0M 5M 7 0M',
+      mel: ['5 - 5 - 8 - 5 -', '3 - 5 - 8 - - -', '6 - 6 - 8 - 6 -', '7 - 5 - 2 - 5 -', '8 - 10 - 8 - 5 -', '6 - 8 - 6 - 4 -', '7 - 9 - 7 - 5 -', '8 - - - - - . .'] },
+    london: { bpm: 66, root: 60, sc: 'maj', m: 8, lead: { w: 'sine', bell: 1 }, acc: { pad: 1, bs: [0, 4] },
+      prog: '0M 5M 0M 7 9m 5M 7 0M',
+      mel: ['8 - 7 - 5 - 3 -', '4 - 6 - 8 - 6 -', '5 - 3 - 1 - 3 -', '7 - 5 - 2 - 5 -', '6 - 8 - 10 - 8 -', '4 - 6 - 8 - 6 -', '7 - 9 - 7 - 5 -', '8 - - - - - - -'] },
+    paris: { bpm: 86, root: 62, sc: 'maj', m: 6, lead: { w: 'sawtooth', vol: 0.045, det: 9 }, acc: { bs: [0], ch: [2, 4] },
+      prog: '0M 9m 5M 7 0M 5M 7 0M',
+      mel: ['5 - 3 - 1 -', '6 - 8 - 10 -', '4 - 6 - 8 -', '5 - 7 - 9 -', '8 - 10 - 8 -', '6 - 8 - 6 -', '7 - 5 - 7 -', '8 - - - - -'] },
+    madrid: { bpm: 92, root: 57, sc: 'phd', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { bs: [0], ch: [3, 6] },
+      prog: '0m 10M 8M 7M 0m 10M 8M 7M',
+      mel: ['5 - 8 - 6 - 5 -', '5 - 4 - 2 - 4 -', '6 - 8 - 4 - 6 -', '5 - 5 - 6 - 5 -', '8 - 9 - 8 - 6 -', '7 - 6 - 5 - 4 -', '6 - 5 - 4 - 5 -', '5 - - - - - . .'] },
+    lisbon: { bpm: 60, root: 57, sc: 'hmin', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { bs: [0], arp: 1 },
+      prog: '0m 5m 7 0m 8M 10M 7 0m',
+      mel: ['5 - 3 - 1 - 3 -', '4 - 6 - 8 - 6 -', '7 - 5 - 2 - 5 -', '1 - - - 3 - 5 -', '6 - 8 - 10 - 8 -', '2 - 4 - 2 - 4 -', '7 - 5 - 2 - 5 -', '8 - - - - - . .'] },
+    rome: { bpm: 90, root: 62, sc: 'maj', m: 6, lead: { w: 'triangle', pl: 1, trem: 1 }, acc: { bs: [0, 3], ch: [1, 2, 4, 5] },
+      prog: '0M 0M 5M 7 0M 0M 7 0M',
+      mel: ['5 3 5 8 5 3', '3 5 8 10 8 5', '4 6 8 6 4 6', '5 7 9 7 5 7', '8 10 8 5 3 5', '3 5 8 5 3 1', '7 9 11 9 7 5', '8 - - - - -'] },
+    newyork: { bpm: 84, root: 60, sc: 'maj', m: 8, sw: 1, lead: { w: 'sine', pl: 1 }, acc: { bs: [0, 2, 4, 6], walk: 1, ch: [3, 7] },
+      prog: '0M7 9m7 2m7 7 0M7 9m7 2m7 7',
+      mel: ['5 - 7 - 8 - 7 -', '6 - 8 - 10 - 8 -', '9 - 8 - 6 - 4 -', '7 - 5 - 4 - 2 -', '3 - 5 - 7 - 8 -', '10 - 8 - 6 - 5 -', '4 - 6 - 8 - 6 -', '7 - - - - - . .'] },
+    joburg: { bpm: 84, root: 60, sc: 'pM', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { bs: [0, 3, 6], ch: [2, 5] },
+      prog: '0M 5M 0M 7 0M 5M 0M 7',
+      mel: ['3 - 4 5 - 4 3 -', '4 5 6 - 5 - 4 -', '3 - 4 - 5 - 3 -', '2 - 3 - 1 - - -', '5 - 6 7 - 6 5 -', '6 - 7 8 - 7 6 -', '5 - 4 - 3 - 4 -', '3 - - - 1 - - -'] },
+    rabat: { bpm: 76, root: 57, sc: 'phd', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { dr: 1, ch: [3, 6] },
+      prog: '0p 0p 5p 0p 0p 0p 10p 0p',
+      mel: ['5 - 4 - 3 - 2 -', '1 - 2 - 3 - 4 -', '5 - - - 6 - 5 -', '4 - 3 - 2 - 1 -', '8 - 7 - 6 - 5 -', '4 - 5 - 6 - 7 -', '8 - - - 7 - 6 -', '5 - 3 - 1 - - -'] },
+    dakar: { bpm: 88, root: 60, sc: 'pM', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { bs: [0, 4] },
+      prog: '0M 5M 0M 5M 0M 7 5M 0M',
+      mel: ['1 3 4 3 5 4 3 1', '2 4 5 4 6 5 4 2', '1 3 4 3 5 4 3 1', '2 3 4 5 4 3 2 -', '3 4 5 6 7 6 5 4', '4 5 6 7 8 7 6 5', '5 4 3 2 3 4 3 2', '1 - 3 - 1 - - -'] },
+    shanghai: { bpm: 72, root: 62, sc: 'pM', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { pad: 1, arp: 1, bs: [0] },
+      prog: '0p 7p 0p 9p 0p 2p 7p 0p',
+      mel: ['3 - 4 - 5 - 4 3', '2 - 3 - 4 - - -', '6 - 5 - 4 - 5 -', '3 - 2 - 1 - - -', '4 - 5 - 6 - 7 -', '8 - 7 - 6 - 5 -', '4 - 5 4 3 - 2 -', '1 - - - - - . .'] },
+    toronto: { bpm: 76, root: 60, sc: 'maj', m: 8, lead: { w: 'sine', pl: 1 }, acc: { pad: 1, arp: 1, bs: [0] },
+      prog: '0M 7 9m 5M 0M 7 5M 0M',
+      mel: ['5 - 8 - 5 - 3 -', '7 - 5 - 2 - 5 -', '6 - 8 - 10 - 8 -', '4 - 6 - 8 - 6 -', '8 - 5 - 3 - 5 -', '5 - 7 - 9 - 7 -', '6 - 8 - 6 - 4 -', '5 - 3 - 1 - - -'] },
+    kyoto: { bpm: 66, root: 62, sc: 'ins', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { dr: 1 },
+      prog: '0p 0p 7p 0p 0p 0p 5p 0p',
+      mel: ['1 - - - 3 - 2 -', '1 - - - - - . .', '3 - 4 - 5 - 4 -', '3 - - - 2 - 1 -', '6 - - - 5 - 4 -', '3 - 4 - 3 - 2 -', '1 - 2 - 3 - 4 -', '1 - - - - - . .'] },
+    melbourne: { bpm: 70, root: 57, sc: 'pm', m: 8, lead: { w: 'sine' }, acc: { dr: 'dg' },
+      prog: '0p 0p 0p 0p 0p 0p 0p 0p',
+      mel: ['1 - 2 - 3 - 2 -', '1 - - - - - . .', '3 - 4 - 5 - 4 -', '3 - 2 - 1 - - -', '4 - 5 - 6 - 5 -', '4 - 3 - 2 - 3 -', '2 - 1 - 2 - 3 -', '1 - - - - - . .'] },
+    wellington: { bpm: 66, root: 60, sc: 'pM', m: 8, lead: { w: 'sine', vol: 0.15 }, acc: { pad: 1, bs: [0], padv: 0.1 },
+      prog: '0M 0M 5M 0M 7 0M 5M 0M',
+      mel: ['3 - - - 4 - 5 -', '4 - - - 3 - - -', '3 - 4 - 5 - 6 -', '5 - - - 4 - - -', '5 - - - 6 - 7 -', '8 - - - 7 - - -', '6 - 5 - 4 - 3 -', '1 - - - - - - -'] },
+    jakarta: { bpm: 72, root: 60, sc: 'slen', m: 8, lead: { w: 'sine', bell: 1 }, acc: { gong: 1 },
+      prog: '0p 0p 0p 0p 0p 0p 0p 0p',
+      mel: ['1 - 2 - 3 - 5 -', '4 - 3 - 2 - 1 -', '3 - 5 - 6 - 5 -', '4 - 3 - 2 - 1 -', '5 - 4 - 3 - 2 -', '3 - 4 - 5 - 6 -', '7 - 6 - 5 - 3 -', '1 - - - - - . .'] },
+    delhi: { bpm: 68, root: 57, sc: 'bha', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { dr: 'tp' },
+      prog: '0p 0p 0p 0p 0p 0p 0p 0p',
+      mel: ['1 - 2 - 3 - 2 -', '1 - - - 3 - 4 -', '5 - - - 4 - 3 -', '2 - 1 - 2 - 3 -', '5 - 6 - 5 - 4 -', '3 - 4 - 5 - 6 -', '7 - 8 - 7 - 6 -', '5 - 3 - 1 - - -'] },
+    mexico: { bpm: 92, root: 60, sc: 'maj', m: 6, lead: { w: 'square', vol: 0.05, third: 1 }, acc: { bs: [0, 3], ch: [1, 2, 4, 5] },
+      prog: '0M 0M 7 0M 5M 0M 7 0M',
+      mel: ['5 - 8 10 - 8', '8 - 5 3 - 5', '5 - 7 9 - 7', '8 - 5 3 - 1', '4 - 6 8 - 6', '5 - 8 10 - 8', '9 - 7 5 - 7', '8 - - - - -'] },
+    saopaulo: { bpm: 80, root: 60, sc: 'maj', m: 8, lead: { w: 'triangle', pl: 1 }, acc: { bs: [0, 3], ch: [3, 6] },
+      prog: '0M7 5M7 2m7 7 0M7 9m7 2m7 7',
+      mel: ['5 - 7 - 8 - 7 -', '6 - 8 - 10 - 8 -', '9 - 8 - 6 - 4 -', '7 - 5 - 4 - 2 -', '3 - 5 - 7 - 8 -', '10 - 8 - 6 - 5 -', '4 - 6 - 8 - 6 -', '7 - 5 - 7 - - -'] },
+    buenosaires: { bpm: 84, root: 57, sc: 'hmin', m: 8, lead: { w: 'sawtooth', vol: 0.045, det: 7 }, acc: { bs: [0, 3, 4, 6], ch: [2, 6] },
+      prog: '0m 5m 0m 7 0m 5m 7 0m',
+      mel: ['5 - 5 8 - 7 8 -', '6 - 6 8 - 6 4 -', '8 - 8 10 - 8 5 -', '7 - 5 2 - 5 7 -', '10 - 8 - 5 - 3 -', '4 - 6 - 8 - 6 -', '7 - 9 - 7 - 5 -', '8 - - - - - . .'] }
+  };
+
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  var COMP = {};
+  function comp(id) {
+    if (COMP[id]) return COMP[id];
+    var T = TR[id]; if (!T) return null;
+    var sc = SC[T.sc], L = sc.length, ev = [], s = 0, last = null;
+    T.mel.forEach(function (bar) {
+      bar.split(/\s+/).forEach(function (tk) {
+        if (tk === '-') { if (last) last.len++; }
+        else if (tk === '.') last = null;
+        else {
+          var m = /^([,']*)(\d+)$/.exec(tk), sh = 0, i;
+          for (i = 0; i < m[1].length; i++) sh += m[1][i] === "'" ? 1 : -1;
+          var idx = parseInt(m[2], 10) - 1, oc = Math.floor(idx / L);
+          last = { m: T.root + 12 + sc[idx % L] + 12 * (oc + sh), len: 1 }; ev[s] = last;
+        }
+        s++;
+      });
+    });
+    var ch = T.prog.split(/\s+/).map(function (c) {
+      var m = /^(-?\d+)(M7|m7|M|m|7|p)?$/.exec(c), r = T.root + parseInt(m[1], 10);
+      var qa = QUAL[m[2] || '7'];
+      return { r: r, tones: qa.map(function (q) { return r + 12 + q; }), raw: qa };
+    });
+    return (COMP[id] = { T: T, step: 60 / T.bpm / 2, spb: T.m, total: T.mel.length * T.m, ev: ev, ch: ch });
+  }
+
+  function leadNote(C, m, t, d, up) {
+    var L = C.T.lead, f = mtof(m + (up ? 12 : 0)), v = L.vol || (L.pl ? 0.15 : 0.13), k, n;
+    if (L.bell) {
+      soft(f, t, Math.min(d, 1.2), 'sine', v, musicIn, 0.004, 1.5);
+      soft(f * 2.76, t, 0.35, 'sine', v * 0.22, musicIn, 0.003, 0.6);
+    } else if (L.pl) {
+      if (L.trem) {
+        n = Math.max(2, Math.round(d / (C.step / 2)));
+        for (k = 0; k < n; k++) soft(f, t + k * C.step / 2, 0.14, L.w || 'triangle', v * 0.7, musicIn, 0.004, 0.3);
+      } else {
+        soft(f, t, Math.min(d, 0.35), L.w || 'triangle', v, musicIn, 0.004, 0.9);
+        soft(f * 2, t, 0.2, 'sine', v * 0.25, musicIn, 0.004, 0.5);
+      }
+    } else {
+      soft(f, t, d, L.w || 'sine', v, musicIn, 0.03, 0.8);
+      if (L.det) soft(f * Math.pow(2, L.det / 1200), t, d, L.w || 'sine', v * 0.8, musicIn, 0.03, 0.8);
+      else soft(f * 2, t, d * 0.6, 'sine', v * 0.2, musicIn, 0.03, 0.5);
+    }
+    if (L.third) soft(f * Math.pow(2, 4 / 12), t, Math.min(d, 0.5), L.w || 'sine', v * 0.7, musicIn, 0.01, 0.4);
+  }
+
+  function playTrack(C, i, t) {
+    var T = C.T, A = T.acc || {}, STP = C.step, s = i % C.spb, bar = Math.floor(i / C.spb) % T.mel.length;
+    var ch = C.ch[bar % C.ch.length], up = Math.floor(i / C.total) % 2 === 1 && bar >= 4;
+    if (T.sw && s % 2 === 1) t += STP * 0.2;
+    if (A.bs && A.bs.indexOf(s) >= 0) {
+      var bn = ch.r - 12;
+      if (A.walk) bn = ch.r - 12 + [0, ch.raw[1], ch.raw[2], ch.raw[1]][A.bs.indexOf(s) % 4];
+      soft(mtof(bn), t, STP * 1.6, 'sine', 0.3, musicIn, 0.01, 0.4);
+    }
+    if (A.ch && A.ch.indexOf(s) >= 0) ch.tones.forEach(function (n) { soft(mtof(n), t, STP * 0.9, 'triangle', 0.045, musicIn, 0.005, 0.35); });
+    if (A.pad && s === 0) ch.tones.slice(0, 3).forEach(function (n) { soft(mtof(n), t, STP * (C.spb - 0.6), 'sine', A.padv || 0.06, musicIn, 0.6, 0.9); });
+    if (A.arp && s % 2 === 0) soft(mtof(ch.tones[(s / 2) % ch.tones.length] - 12), t, STP * 2, 'sine', 0.055, musicIn, 0.015, 0.6);
+    if (A.dr === 1 && s === 0) {
+      soft(mtof(ch.r - 12), t, STP * C.spb, 'sine', 0.26, musicIn, 0.3, 0.8);
+      soft(mtof(ch.r - 5), t, STP * C.spb, 'sine', 0.09, musicIn, 0.5, 0.8);
+    }
+    if (A.dr === 'dg' && s % 2 === 0) {
+      soft(mtof(T.root - 24), t, STP * 1.7, 'sawtooth', 0.06, musicIn, 0.04, 0.25);
+      soft(mtof(T.root - 24), t, STP * 1.7, 'sine', 0.2, musicIn, 0.04, 0.25);
+    }
+    if (A.dr === 'tp' && s % 2 === 0) {
+      var seq = [T.root - 17, T.root - 12, T.root - 12, T.root - 24], q = (s / 2) % 4;
+      soft(mtof(seq[q]), t, 1.2, 'triangle', 0.1, musicIn, 0.01, 1.2);
+    }
+    if (A.gong && s === 0) {
+      soft(mtof(T.root - 12), t, STP * 5, 'sine', 0.26, musicIn, 0.005, 2.2);
+      soft(mtof(T.root) * 2.4, t, 0.6, 'sine', 0.05, musicIn, 0.004, 0.8);
+    }
+    var e = C.ev[i];
+    if (e) leadNote(C, e.m, t, e.len * STP, up);
+  }
+
+  var cur = 'classic';
+
   function sched() {
     if (!ctx || !playing) return;
     while (nextT < ctx.currentTime + 0.3) {
-      playStep(step % TOTAL, nextT);
-      nextT += STEP; step++;
+      var C = cur === 'classic' ? null : comp(cur);
+      if (C) { playTrack(C, step % C.total, nextT); nextT += C.step; }
+      else { playStep(step % TOTAL, nextT); nextT += STEP; }
+      step++;
     }
   }
 
@@ -161,6 +325,12 @@
       if (ctx.state === 'suspended') ctx.resume();
       playing = true; nextT = ctx.currentTime + 0.1; step = 0;
       timer = setInterval(sched, 80);
+    },
+    setTrack: function (id) {
+      if (!TR[id]) id = 'classic';
+      if (id === cur) return;
+      cur = id; step = 0;
+      if (ctx && playing) nextT = ctx.currentTime + 0.15;
     },
     musicStop: function () {
       playing = false;

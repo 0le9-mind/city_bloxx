@@ -67,7 +67,11 @@ body{display:flex;align-items:center;justify-content:center}
 
 #scr-map{background:transparent;justify-content:space-between;align-items:stretch;pointer-events:none;padding:calc(var(--u)*6)}
 #scr-map .btn{pointer-events:auto}
-.maptop{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(var(--u)*6)}
+.maptop{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*4)}
+.maptop .btn.arr{padding:calc(var(--u)*3) calc(var(--u)*7)}
+.btn:disabled{opacity:.35}
+.mapbot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*4)}
 #map-info,#map-hint{font-size:calc(var(--u)*8.5);font-weight:bold;color:#fff;text-align:right;
   text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000}
+#map-info{flex:1;text-align:center;font-size:calc(var(--u)*10);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #map-hint{text-align:center;font-weight:normal;color:#fff}
