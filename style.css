@@ -75,3 +75,7 @@ body{display:flex;align-items:center;justify-content:center}
   text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000}
 #map-info{flex:1;text-align:center;font-size:calc(var(--u)*10);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #map-hint{text-align:center;font-weight:normal;color:#fff}
+
+.col-list{display:flex;gap:calc(var(--u)*5);justify-content:center}
+.sw{width:calc(var(--u)*22);height:calc(var(--u)*22);border:calc(var(--u)*2) solid #1b2a38;box-shadow:calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #1b2a38;padding:0}
+.sw.on{outline:calc(var(--u)*2.5) solid #ffd23f;outline-offset:calc(var(--u)*1)}

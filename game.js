@@ -19,12 +19,19 @@
   var NTY = 7, PER = 4;                // 7 видів, по 4 контейнери кожного
   var PLOTS = [];
   (function () { for (var ty = 0; ty < NTY; ty++) for (var k = 0; k < PER; k++) PLOTS.push(ty); })();
-  var TARGET = 3000;  // мешканців, щоб місто вважалось збудованим
+  var TARGET = 3500;  // мешканців, щоб місто вважалось збудованим
   var BADMAX = 2;     // нерівних блоків, після яких дах уже не золотий
   var CITIES = window.CBCITIES;
   var CITY = CITIES[0], CT = [], CV = {};
   // суцільний помаранчевий блок режиму «на рекорд»
   var REC = { id: 'rec', wall: '#f09a2c', dark: '#b4670f', light: '#ffc766', win: '#9fd8ff', frame: '#6a3a08', roof: '#8a4c10', style: 'square' };
+  // колір блоків у режимі «на рекорд» (за замовчуванням помаранчевий)
+  var RECCOL = ['#f09a2c', '#f4f1ea', '#f4a9cb', '#8a5ab8', '#8a929a', '#8a5a3a', '#4fae4a'];
+  function applyRecColor(i) {
+    var w = RECCOL[i] || RECCOL[0];
+    REC.wall = w; REC.dark = mix(w, '#000000', 0.3); REC.light = mix(w, '#ffffff', 0.35);
+    REC.frame = mix(w, '#000000', 0.68); REC.roof = mix(w, '#000000', 0.4);
+  }
   function mkTypes(c) {
     return c.c.map(function (w, i) {
       return { id: i, floors: FLOORS[i], wall: w, dark: mix(w, '#000000', 0.3), light: mix(w, '#ffffff', 0.35), win: c.w,
@@ -46,7 +53,7 @@
   function emptyCity() { return PLOTS.map(function () { return null; }); }
   function def() {
     return { v: 1, best: 0, bestH: 0, stars: 0, cur: 0, cs: CITIES.map(emptyCity), rec: null,
-      hist: [], settings: { sound: true, vibe: true, lang: 'uk' } };
+      hist: [], settings: { sound: true, vibe: true, lang: 'uk', rec: 0 } };
   }
   function load() {
     try {
@@ -98,6 +105,8 @@
   }
   if (!cityUnlocked(st.cur)) st.cur = 0;
   setCity(st.cur);
+  st.settings.rec = clamp(st.settings.rec | 0, 0, RECCOL.length - 1);
+  applyRecColor(st.settings.rec);
 
   var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user || null;
   var uid = (function () {
@@ -1073,6 +1082,7 @@
     $('#m-resume').classList.toggle('hidden', !has);
     if (has) $('#m-resume').textContent = t('continue_game') + ' · ' + st.rec.f.length;
     $('#m-rec').textContent = has ? t('new_game') : t('mode_record');
+    buildColors();
     $('#m-cloud').textContent = !CBCloud.enabled || !CBCloud.online ? t('cloud_off') : t('cloud_on');
   }
 
@@ -1093,6 +1103,16 @@
 
   function applyLang() {
     CBI18N.setLang(st.settings.lang);
+  }
+
+  function buildColors() {
+    var box = $('#m-cols'); box.innerHTML = '';
+    RECCOL.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.className = 'sw' + (i === st.settings.rec ? ' on' : ''); b.style.background = c;
+      b.onclick = function () { st.settings.rec = i; applyRecColor(i); save(); buildColors(); };
+      box.appendChild(b);
+    });
   }
 
   function buildSettings() {

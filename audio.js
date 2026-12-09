@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var ctx = null, master = null, musicIn = null, musicG = null, sfxG = null, noiseBuf = null;
+  var ctx = null, master = null, musicIn = null, musicLP = null, musicG = null, sfxG = null, noiseBuf = null;
   var soundOn = true, playing = false, timer = null, nextT = 0, step = 0;
   var STEP = 0.375; // одна восьма, приблизно 80 уд/хв
 
@@ -65,9 +65,9 @@
       sfxG = ctx.createGain(); sfxG.gain.value = 0.8; sfxG.connect(master);
 
       // шина музики: м'який фільтр + легка луна для плавності
-      musicG = ctx.createGain(); musicG.gain.value = 0.36; musicG.connect(master);
+      musicG = ctx.createGain(); musicG.gain.value = 0.3; musicG.connect(master);
       musicIn = ctx.createGain();
-      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 0.3;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 0.3; musicLP = lp; if (cur !== 'classic') lp.frequency.value = 1500;
       var dl = ctx.createDelay(1.0); dl.delayTime.value = 0.5;
       var fb = ctx.createGain(); fb.gain.value = 0.3;
       var wet = ctx.createGain(); wet.gain.value = 0.35;
@@ -226,7 +226,9 @@
           var m = /^([,']*)(\d+)$/.exec(tk), sh = 0, i;
           for (i = 0; i < m[1].length; i++) sh += m[1][i] === "'" ? 1 : -1;
           var idx = parseInt(m[2], 10) - 1, oc = Math.floor(idx / L);
-          last = { m: T.root + 12 + sc[idx % L] + 12 * (oc + sh), len: 1 }; ev[s] = last;
+          var nm = T.root + 12 + sc[idx % L] + 12 * (oc + sh);
+          while (nm > 79) nm -= 12; // без різких високих нот
+          last = { m: nm, len: 1 }; ev[s] = last;
         }
         s++;
       });
@@ -236,28 +238,23 @@
       var qa = QUAL[m[2] || '7'];
       return { r: r, tones: qa.map(function (q) { return r + 12 + q; }), raw: qa };
     });
-    return (COMP[id] = { T: T, step: 60 / T.bpm / 2, spb: T.m, total: T.mel.length * T.m, ev: ev, ch: ch });
+    if (!T.acc.pad && !T.acc.dr && !T.acc.gong) T.acc.pad = 1; // тепла «струнна» підкладка робить звучання більш класичним
+    return (COMP[id] = { T: T, step: 60 / Math.min(T.bpm, 76) / 2, spb: T.m, total: T.mel.length * T.m, ev: ev, ch: ch });
   }
 
   function leadNote(C, m, t, d, up) {
-    var L = C.T.lead, f = mtof(m + (up ? 12 : 0)), v = L.vol || (L.pl ? 0.15 : 0.13), k, n;
+    var L = C.T.lead, f = mtof(Math.min(79, m + (up ? 12 : 0))), v = L.pl ? 0.1 : 0.085, k;
     if (L.bell) {
-      soft(f, t, Math.min(d, 1.2), 'sine', v, musicIn, 0.004, 1.5);
-      soft(f * 2.76, t, 0.35, 'sine', v * 0.22, musicIn, 0.003, 0.6);
-    } else if (L.pl) {
-      if (L.trem) {
-        n = Math.max(2, Math.round(d / (C.step / 2)));
-        for (k = 0; k < n; k++) soft(f, t + k * C.step / 2, 0.14, L.w || 'triangle', v * 0.7, musicIn, 0.004, 0.3);
-      } else {
-        soft(f, t, Math.min(d, 0.35), L.w || 'triangle', v, musicIn, 0.004, 0.9);
-        soft(f * 2, t, 0.2, 'sine', v * 0.25, musicIn, 0.004, 0.5);
-      }
-    } else {
-      soft(f, t, d, L.w || 'sine', v, musicIn, 0.03, 0.8);
-      if (L.det) soft(f * Math.pow(2, L.det / 1200), t, d, L.w || 'sine', v * 0.8, musicIn, 0.03, 0.8);
-      else soft(f * 2, t, d * 0.6, 'sine', v * 0.2, musicIn, 0.03, 0.5);
+      soft(f, t, Math.min(d, 1.4), 'sine', v, musicIn, 0.012, 1.8);
+      soft(f * 2.76, t, 0.3, 'sine', v * 0.06, musicIn, 0.01, 0.5);
+    } else if (L.pl) { // м'яке щипання (арфа, гітара, кото): повільніша атака, без яскравих обертонів
+      soft(f, t, Math.min(d, 0.5), 'sine', v, musicIn, 0.012, 1.1);
+      soft(f, t, Math.min(d, 0.4), 'triangle', v * 0.35, musicIn, 0.012, 0.8);
+    } else { // м'який «смичковий»/«флейтовий» звук
+      soft(f, t, d, 'sine', v, musicIn, 0.07, 0.9);
+      soft(f * Math.pow(2, (L.det ? 5 : 3) / 1200), t, d, 'triangle', v * 0.3, musicIn, 0.09, 0.9);
     }
-    if (L.third) soft(f * Math.pow(2, 4 / 12), t, Math.min(d, 0.5), L.w || 'sine', v * 0.7, musicIn, 0.01, 0.4);
+    if (L.third) soft(f * Math.pow(2, 4 / 12), t, Math.min(d, 0.6), 'sine', v * 0.5, musicIn, 0.05, 0.6);
   }
 
   function playTrack(C, i, t) {
@@ -267,26 +264,24 @@
     if (A.bs && A.bs.indexOf(s) >= 0) {
       var bn = ch.r - 12;
       if (A.walk) bn = ch.r - 12 + [0, ch.raw[1], ch.raw[2], ch.raw[1]][A.bs.indexOf(s) % 4];
-      soft(mtof(bn), t, STP * 1.6, 'sine', 0.3, musicIn, 0.01, 0.4);
+      soft(mtof(bn), t, STP * 1.7, 'sine', 0.22, musicIn, 0.03, 0.5);
     }
-    if (A.ch && A.ch.indexOf(s) >= 0) ch.tones.forEach(function (n) { soft(mtof(n), t, STP * 0.9, 'triangle', 0.045, musicIn, 0.005, 0.35); });
-    if (A.pad && s === 0) ch.tones.slice(0, 3).forEach(function (n) { soft(mtof(n), t, STP * (C.spb - 0.6), 'sine', A.padv || 0.06, musicIn, 0.6, 0.9); });
-    if (A.arp && s % 2 === 0) soft(mtof(ch.tones[(s / 2) % ch.tones.length] - 12), t, STP * 2, 'sine', 0.055, musicIn, 0.015, 0.6);
+    if (A.ch && A.ch.indexOf(s) >= 0) ch.tones.forEach(function (n) { soft(mtof(n), t, STP * 0.9, 'sine', 0.028, musicIn, 0.03, 0.5); });
+    if (A.pad && s === 0) ch.tones.slice(0, 3).forEach(function (n) { soft(mtof(n), t, STP * (C.spb - 0.6), 'sine', A.padv || 0.05, musicIn, 0.7, 1.0); });
+    if (A.arp && s % 2 === 0) soft(mtof(ch.tones[(s / 2) % ch.tones.length] - 12), t, STP * 2, 'sine', 0.04, musicIn, 0.03, 0.7);
     if (A.dr === 1 && s === 0) {
       soft(mtof(ch.r - 12), t, STP * C.spb, 'sine', 0.26, musicIn, 0.3, 0.8);
       soft(mtof(ch.r - 5), t, STP * C.spb, 'sine', 0.09, musicIn, 0.5, 0.8);
     }
     if (A.dr === 'dg' && s % 2 === 0) {
-      soft(mtof(T.root - 24), t, STP * 1.7, 'sawtooth', 0.06, musicIn, 0.04, 0.25);
-      soft(mtof(T.root - 24), t, STP * 1.7, 'sine', 0.2, musicIn, 0.04, 0.25);
+      soft(mtof(T.root - 24), t, STP * 1.8, 'sine', 0.16, musicIn, 0.08, 0.4);
     }
     if (A.dr === 'tp' && s % 2 === 0) {
       var seq = [T.root - 17, T.root - 12, T.root - 12, T.root - 24], q = (s / 2) % 4;
-      soft(mtof(seq[q]), t, 1.2, 'triangle', 0.1, musicIn, 0.01, 1.2);
+      soft(mtof(seq[q]), t, 1.2, 'sine', 0.07, musicIn, 0.03, 1.2);
     }
     if (A.gong && s === 0) {
-      soft(mtof(T.root - 12), t, STP * 5, 'sine', 0.26, musicIn, 0.005, 2.2);
-      soft(mtof(T.root) * 2.4, t, 0.6, 'sine', 0.05, musicIn, 0.004, 0.8);
+      soft(mtof(T.root - 12), t, STP * 5, 'sine', 0.18, musicIn, 0.02, 2.2);
     }
     var e = C.ev[i];
     if (e) leadNote(C, e.m, t, e.len * STP, up);
@@ -330,6 +325,7 @@
       if (!TR[id]) id = 'classic';
       if (id === cur) return;
       cur = id; step = 0;
+      if (ctx && musicLP) musicLP.frequency.setTargetAtTime(id === 'classic' ? 2600 : 1500, ctx.currentTime, 0.1);
       if (ctx && playing) nextT = ctx.currentTime + 0.15;
     },
     musicStop: function () {
