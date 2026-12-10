@@ -98,5 +98,70 @@
       sd: ['shutter', 'arch', 'shutter', 'arch', 'arch', 'shutter', 'arch'], rf: ['gable', 'flat', 'gable', 'flat', 'dome', 'flat', 'spire'],
       pat: 'board', rc: '#8a4a3a', w: '#ffe9a0', sky: ['#6ab8f0', '#fdf0e0'], gr: '#5aa84a' }
   ];
+  // ---- ще 7 міст
+  C.push(
+    { id: 'istanbul', n: ['Стамбул', 'Istanbul', 'Estambul', 'Istanbul', 'Istanbul', 'Istambul'],
+      c: ['#e8c9a0', '#c9503a', '#7aa6c9', '#f0e6d0', '#e8a05a', '#a8c4b0', '#d8b86a'],
+      sd: ['shutter', 'arch', 'shutter', 'lattice', 'arch', 'shutter', 'arch'], rf: ['gable', 'gable', 'dome', 'gable', 'dome', 'spire', 'dome'],
+      pat: 'plain', rc: '#a8472e', w: '#ffe9a0', sky: ['#6fbde8', '#f6ecdc'], gr: '#6aa84a' },
+    { id: 'athens', n: ['Афіни', 'Athens', 'Atenas', 'Athen', 'Athènes', 'Atenas'],
+      c: ['#f4f1ea', '#6a9fd0', '#efe6d0', '#e8d8b0', '#9ec0e0', '#f6f0e6', '#d8c8a0'],
+      sd: ['shutter', 'square', 'shutter', 'square', 'arch', 'square', 'arch'], rf: ['flat', 'flat', 'gable', 'flat', 'dome', 'flat', 'dome'],
+      pat: 'plain', rc: '#4a78b0', w: '#ffe9a0', sky: ['#5fb8f2', '#f4f0e4'], gr: '#a8b060' },
+    { id: 'sharm', n: ['Шарм-ель-Шейх', 'Sharm El Sheikh', 'Sharm el-Sheij', 'Scharm el-Scheich', 'Charm el-Cheikh', 'Sharm el-Sheikh'],
+      c: ['#f0d8a8', '#e8b878', '#f4ead0', '#d8a060', '#f0c890', '#e0c098', '#f6e8c0'],
+      sd: ['arch', 'lattice', 'arch', 'shutter', 'arch', 'lattice', 'arch'], rf: ['flat', 'dome', 'flat', 'dome', 'flat', 'dome', 'spire'],
+      pat: 'plain', rc: '#c89858', w: '#9fe0f0', sky: ['#3fb0f0', '#fff2d0'], gr: '#e0c078' },
+    { id: 'damascus', n: ['Дамаск', 'Damascus', 'Damasco', 'Damaskus', 'Damas', 'Damasco'],
+      c: ['#e0c8a0', '#c9a070', '#f0e4cc', '#b88860', '#e8d4b0', '#d8b080', '#f2ead8'],
+      sd: ['lattice', 'arch', 'shutter', 'arch', 'lattice', 'arch', 'arch'], rf: ['flat', 'dome', 'flat', 'dome', 'gable', 'dome', 'spire'],
+      pat: 'stone', rc: '#8a6a4a', w: '#ffe9a0', sky: ['#7ac0e8', '#fbefd8'], gr: '#a8a860' },
+    { id: 'riyadh', n: ['Ер-Ріяд', 'Riyadh', 'Riad', 'Riad', 'Riyad', 'Riade'],
+      c: ['#e8d0a0', '#d8b878', '#f2e6c8', '#c9a468', '#e0c898', '#f6eed8', '#b8d0d8'],
+      sd: ['lattice', 'arch', 'lattice', 'ribbon', 'arch', 'ribbon', 'ribbon'], rf: ['flat', 'flat', 'dome', 'flat', 'antenna', 'flat', 'antenna'],
+      pat: 'plain', rc: '#a89060', w: '#ffe9a0', sky: ['#58b4ec', '#fff0cc'], gr: '#dcb86c' },
+    { id: 'casablanca', n: ['Касабланка', 'Casablanca', 'Casablanca', 'Casablanca', 'Casablanca', 'Casablanca'],
+      c: ['#f6f3ec', '#e8e0d0', '#f0e8d8', '#d8e4ec', '#efe6d0', '#ffffff', '#e8d8b8'],
+      sd: ['arch', 'shutter', 'arch', 'lattice', 'arch', 'shutter', 'arch'], rf: ['flat', 'gable', 'flat', 'dome', 'flat', 'spire', 'dome'],
+      pat: 'plain', rc: '#3a8a78', w: '#ffe9a0', sky: ['#5ab8f0', '#f4f6f8'], gr: '#b0b068' },
+    { id: 'telaviv', n: ['Тель-Авів', 'Tel Aviv', 'Tel Aviv', 'Tel Aviv', 'Tel Aviv', 'Tel Aviv'],
+      c: ['#f4f1ea', '#f2e0b8', '#e8e8e8', '#c8dcec', '#f6e8d0', '#d8e8e0', '#f0d8c8'],
+      sd: ['ribbon', 'square', 'ribbon', 'square', 'grid', 'ribbon', 'tower'], rf: ['flat', 'flat', 'flat', 'flat', 'antenna', 'flat', 'antenna'],
+      pat: 'plain', rc: '#8a8a90', w: '#ffe9a0', sky: ['#4fb4f2', '#f0f8ff'], gr: '#9ab860' }
+  );
+  // ---- краєвид: пам'ятки (lm), дерева (tr), транспорт і тварини на дорозі (vh)
+  var SC = {
+    kyiv: { lm: ['sophia'], tr: 'chestnut', vh: ['car', 'car'] },
+    warsaw: { lm: ['pkultury'], tr: 'round', vh: ['car', 'tram'] },
+    prague: { lm: ['spires'], tr: 'round', vh: ['tram', 'car'] },
+    munich: { lm: ['frauen'], tr: 'oak', vh: ['car', 'car'] },
+    london: { lm: ['bigben', 'lneye'], tr: 'oak', vh: ['bus', 'taxi'] },
+    paris: { lm: ['eiffel'], tr: 'plane', vh: ['car', 'scooter'] },
+    madrid: { lm: ['alcala'], tr: 'umbrella', vh: ['car', 'car'] },
+    lisbon: { lm: ['bridge', 'belem'], tr: 'jacaranda', vh: ['tram', 'car'] },
+    rome: { lm: ['colosseum', 'stpeter'], tr: 'umbrella', vh: ['scooter', 'car'] },
+    newyork: { lm: ['esb', 'liberty'], tr: 'plane', vh: ['taxi', 'bus'] },
+    joburg: { lm: ['hilltower', 'dump'], tr: 'jacaranda', vh: ['minibus', 'car'] },
+    rabat: { lm: ['hassantower'], tr: 'palm', vh: ['car', 'car'] },
+    dakar: { lm: ['statue'], tr: 'baobab', vh: ['minibus', 'car'] },
+    shanghai: { lm: ['pearl', 'jinmao'], tr: 'bamboo', vh: ['car', 'bus'] },
+    toronto: { lm: ['cntower'], tr: 'maple', vh: ['tram', 'car'] },
+    kyoto: { lm: ['pagoda5', 'torii'], tr: 'sakura', vh: ['scooter', 'car'] },
+    melbourne: { lm: ['flinders', 'eureka'], tr: 'eucalyptus', vh: ['tram', 'kangaroo'] },
+    wellington: { lm: ['hillhouses'], tr: 'fern', vh: ['car', 'sheep'] },
+    jakarta: { lm: ['monas'], tr: 'palm', vh: ['elephant', 'car', 'tuktuk'] },
+    delhi: { lm: ['indiagate', 'redfort'], tr: 'oak', vh: ['cow', 'elephant', 'tuktuk'] },
+    mexico: { lm: ['angel', 'teotihuacan'], tr: 'cactus', vh: ['car', 'minibus'] },
+    saopaulo: { lm: ['xbridge'], tr: 'ipe', vh: ['bus', 'car'] },
+    buenosaires: { lm: ['obelisk'], tr: 'jacaranda', vh: ['bus', 'taxi'] },
+    istanbul: { lm: ['mosque', 'galata'], tr: 'cypress', vh: ['tram', 'car'] },
+    athens: { lm: ['parthenon'], tr: 'olive', vh: ['car', 'bus'] },
+    sharm: { lm: ['pyramids', 'rocks'], tr: 'palm', vh: ['camel', 'car'] },
+    damascus: { lm: ['umayyad', 'qasioun'], tr: 'poplar', vh: ['car', 'minibus'] },
+    riyadh: { lm: ['kingdom', 'faisal'], tr: 'date', td: 0.4, dune: true, vh: ['camel', 'camel', 'camel'] },
+    casablanca: { lm: ['hassan2'], tr: 'palm', vh: ['tram', 'car'] },
+    telaviv: { lm: ['azrieli'], tr: 'oak', vh: ['car', 'scooter'] }
+  };
+  C.forEach(function (c) { Object.assign(c, SC[c.id]); });
   window.CBCITIES = C;
 })();

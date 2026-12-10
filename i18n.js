@@ -25,6 +25,7 @@
       lb_offline: 'Офлайн: показано лише твої результати', paused: 'Пауза',
       continue_game: "Продовжити гру", new_game: "Нова гра", uneven: "Криво", gold_lost: "Без золота", demolish: "Знести місто", demolish_ok: "Точно знести? Торкнись ще раз", demolished: "Місто знесено", city_locked: "Місто закрите: збудуй попереднє", city_unlocked: "Відкрито місто: {n}", unlock_type: "Відкрито нові будинки!",
       block_color: "Колір блоків",
+      quality_hint: "Кожен кривий блок зменшує кількість мешканців", plot_max: "Тут уже максимум мешканців",
       tp_blue: 'Блакитний дім', tp_red: 'Червоний дім', tp_green: 'Зелений дім', tp_orange: 'Помаранчевий дім'
     },
     en: {
@@ -49,6 +50,7 @@
       lb_offline: 'Offline: showing only your results', paused: 'Paused',
       continue_game: "Continue game", new_game: "New game", uneven: "Uneven", gold_lost: "No gold", demolish: "Demolish city", demolish_ok: "Sure? Tap again", demolished: "City demolished", city_locked: "City locked: finish the previous one", city_unlocked: "City unlocked: {n}", unlock_type: "New houses unlocked!",
       block_color: "Block color",
+      quality_hint: "Every uneven block reduces the number of residents", plot_max: "Already the maximum residents here",
       tp_blue: 'Blue house', tp_red: 'Red house', tp_green: 'Green house', tp_orange: 'Orange house'
     },
     es: {
@@ -73,6 +75,7 @@
       lb_offline: 'Sin conexión: solo tus resultados', paused: 'Pausa',
       continue_game: "Continuar partida", new_game: "Nueva partida", uneven: "Torcidos", gold_lost: "Sin oro", demolish: "Demoler ciudad", demolish_ok: "¿Seguro? Toca otra vez", demolished: "Ciudad demolida", city_locked: "Ciudad bloqueada: termina la anterior", city_unlocked: "Ciudad desbloqueada: {n}", unlock_type: "¡Nuevas casas desbloqueadas!",
       block_color: "Color de los bloques",
+      quality_hint: "Cada bloque torcido reduce el número de habitantes", plot_max: "Aquí ya está el máximo de habitantes",
       tp_blue: 'Casa azul', tp_red: 'Casa roja', tp_green: 'Casa verde', tp_orange: 'Casa naranja'
     },
     de: {
@@ -97,6 +100,7 @@
       lb_offline: 'Offline: nur deine Ergebnisse', paused: 'Pause',
       continue_game: "Spiel fortsetzen", new_game: "Neues Spiel", uneven: "Schief", gold_lost: "Kein Gold", demolish: "Stadt abreißen", demolish_ok: "Sicher? Nochmal tippen", demolished: "Stadt abgerissen", city_locked: "Stadt gesperrt: baue erst die vorherige", city_unlocked: "Stadt freigeschaltet: {n}", unlock_type: "Neue Häuser freigeschaltet!",
       block_color: "Blockfarbe",
+      quality_hint: "Jeder schiefe Block verringert die Zahl der Einwohner", plot_max: "Hier ist die maximale Einwohnerzahl erreicht",
       tp_blue: 'Blaues Haus', tp_red: 'Rotes Haus', tp_green: 'Grünes Haus', tp_orange: 'Oranges Haus'
     },
     fr: {
@@ -121,6 +125,7 @@
       lb_offline: 'Hors ligne : seulement tes résultats', paused: 'Pause',
       continue_game: "Reprendre la partie", new_game: "Nouvelle partie", uneven: "De travers", gold_lost: "Plus d’or", demolish: "Démolir la ville", demolish_ok: "Sûr ? Touche encore", demolished: "Ville démolie", city_locked: "Ville verrouillée : termine la précédente", city_unlocked: "Ville débloquée : {n}", unlock_type: "Nouvelles maisons débloquées !",
       block_color: "Couleur des blocs",
+      quality_hint: "Chaque bloc de travers réduit le nombre d’habitants", plot_max: "Nombre maximal d’habitants déjà atteint",
       tp_blue: 'Maison bleue', tp_red: 'Maison rouge', tp_green: 'Maison verte', tp_orange: 'Maison orange'
     },
     pt: {
@@ -145,6 +150,7 @@
       lb_offline: 'Offline: só os seus resultados', paused: 'Pausa',
       continue_game: "Continuar jogo", new_game: "Novo jogo", uneven: "Tortos", gold_lost: "Sem ouro", demolish: "Demolir cidade", demolish_ok: "Certeza? Toque de novo", demolished: "Cidade demolida", city_locked: "Cidade bloqueada: conclua a anterior", city_unlocked: "Cidade desbloqueada: {n}", unlock_type: "Novas casas desbloqueadas!",
       block_color: "Cor dos blocos",
+      quality_hint: "Cada bloco torto reduz o número de moradores", plot_max: "Aqui já está o máximo de moradores",
       tp_blue: 'Casa azul', tp_red: 'Casa vermelha', tp_green: 'Casa verde', tp_orange: 'Casa laranja'
     }
   };
