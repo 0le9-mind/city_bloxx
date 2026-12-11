@@ -22,7 +22,7 @@
   var NTY = 7, PER = 4;                // 7 видів, по 4 контейнери кожного
   var PLOTS = [];
   (function () { for (var ty = 0; ty < NTY; ty++) for (var k = 0; k < PER; k++) PLOTS.push(ty); })();
-  var TARGET = 4400;  // мешканців, щоб місто вважалось збудованим
+  var TARGET = 5200;  // мешканців, щоб місто вважалось збудованим
   var BADMAX = 2;     // нерівних блоків, після яких дах уже не золотий
   var CITIES = window.CBCITIES;
   var CITY = CITIES[0], CT = [], CV = {};

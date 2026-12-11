@@ -339,6 +339,59 @@
       c.fillStyle = P.col; R(c, x + 48, by - 14, 4, 14); for (k = 0; k < 24; k++) R(c, x + 50 + k, by - 16 - Math.round(k * 0.0) - Math.round(34 * Math.sin(k / 24 * 1.5708)) + 18, 1, 16); 
       c.fillStyle = P.hi; R(c, x + 52, by - 8, 20, 2);
     },
+    namsan: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.green; for (k = 0; k < 28; k++) { hw = 64 - k * 1.7; R(c, x - hw, by - k, hw * 2, 1); }
+      c.fillStyle = P.col; R(c, x - 1, by - 82, 3, 54); R(c, x - 4, by - 56, 9, 4); R(c, x - 6, by - 52, 13, 8); R(c, x - 2, by - 90, 1, 8);
+      c.fillStyle = P.hi; R(c, x - 4, by - 50, 9, 2);
+      c.fillStyle = P.red; R(c, x - 62, by - 16, 22, 3); R(c, x - 58, by - 20, 14, 4); R(c, x - 54, by - 24, 6, 4); R(c, x - 62, by - 13, 3, 13); R(c, x - 44, by - 13, 3, 13);
+    },
+    watarun: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.col; for (k = 0; k < 62; k++) { hw = 9 - Math.round(k * 0.11) - (k > 46 ? Math.round((k - 46) * 0.4) : 0); R(c, x - hw, by - k, hw * 2, 1); }
+      R(c, x, by - 72, 1, 10); R(c, x - 1, by - 70, 3, 1);
+      c.fillStyle = P.hi; for (k = 0; k < 5; k++) { R(c, x - 4, by - 14 - k * 9, 2, 2); R(c, x + 3, by - 14 - k * 9, 2, 2); }
+      c.fillStyle = P.col; [[-30, 30], [30, 30]].forEach(function (o) { R(c, x + o[0] - 3, by - o[1], 6, o[1]); tri(c, x + o[0], by - o[1], 8, 14); });
+      c.fillStyle = P.gold; R(c, x - 40, by - 4, 80, 2);
+    },
+    opera: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.hi; R(c, x - 62, by - 4, 124, 4);
+      c.fillStyle = P.col; for (k = 0; k < 44; k++) R(c, x - 54 + k * 1.6, by - 4 - k * 0.7, 18 + k * 0.2, 1);
+      c.fillStyle = P.skyc; R(c, x - 52, by - 12, 3, 8); R(c, x - 46, by - 12, 3, 8); R(c, x - 40, by - 12, 3, 8);
+      c.fillStyle = P.col; R(c, x + 18, by - 22, 38, 18); R(c, x + 40, by - 34, 16, 12);
+      c.fillStyle = P.dk; R(c, x + 24, by - 14, 3, 8); R(c, x + 32, by - 14, 3, 8);
+    },
+    atomium: function (c, x, by, P) {
+      var pts = [[0, 78], [-22, 56], [22, 56], [-22, 30], [22, 30], [0, 8], [0, 44]], i;
+      c.fillStyle = P.dk;
+      line(c, x, by - 78, x - 22, by - 56); line(c, x, by - 78, x + 22, by - 56); line(c, x - 22, by - 56, x - 22, by - 30); line(c, x + 22, by - 56, x + 22, by - 30);
+      line(c, x - 22, by - 30, x, by - 8); line(c, x + 22, by - 30, x, by - 8); line(c, x - 22, by - 56, x + 22, by - 56); line(c, x - 22, by - 30, x + 22, by - 30); line(c, x, by - 78, x, by - 8);
+      c.fillStyle = P.hi; for (i = 0; i < pts.length; i++) disc(c, x + pts[i][0], by - pts[i][1], 5);
+      c.fillStyle = P.col; R(c, x - 34, by - 6, 8, 6); R(c, x + 28, by - 6, 8, 6);
+    },
+    sermitsiaq: function (c, x, by, P) {
+      c.fillStyle = P.dk; tri(c, x, by, 150, 78); tri(c, x + 80, by, 90, 40);
+      c.fillStyle = '#f4f8ff'; tri(c, x, by - 56, 52, 22); tri(c, x + 80, by - 26, 28, 14);
+      c.fillStyle = P.hi; R(c, x - 70, by - 3, 170, 3);
+    },
+    isles: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.green; for (k = 0; k < 34; k++) { hw = 56 - k * 1.5; R(c, x - hw, by - k, hw * 2, 1); }
+      for (k = 0; k < 24; k++) { hw = 36 - k * 1.4; R(c, x + 70 - hw, by - k, hw * 2, 1); }
+      c.fillStyle = P.dk; R(c, x - 20, by - 38, 1, 4); R(c, x - 8, by - 34, 1, 4); R(c, x + 14, by - 30, 1, 4);
+    },
+    dhakapar: function (c, x, by, P) {
+      c.fillStyle = P.col; R(c, x - 42, by - 22, 84, 22); R(c, x - 18, by - 44, 36, 22); R(c, x - 52, by - 30, 12, 30); R(c, x + 40, by - 30, 12, 30);
+      c.fillStyle = P.skyc; disc(c, x, by - 30, 8); disc(c, x - 46, by - 18, 3); disc(c, x + 46, by - 18, 3); R(c, x - 32, by - 14, 10, 10); R(c, x + 22, by - 14, 10, 10);
+      c.fillStyle = P.hi; R(c, x - 40, by - 24, 80, 2);
+    },
+    cristo: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.green; for (k = 0; k < 44; k++) { hw = 70 - k * 1.5; R(c, x - hw, by - k, hw * 2, 1); }
+      c.fillStyle = P.hi; R(c, x - 3, by - 74, 6, 8); R(c, x - 2, by - 66, 4, 22); R(c, x - 8, by - 62, 16, 2); R(c, x - 5, by - 46, 10, 4);
+      c.fillStyle = P.col; tri(c, x + 100, by, 70, 26);
+    },
     alps: function (c, x, by, P) {
       c.fillStyle = P.dk; tri(c, x - 30, by, 110, 56); tri(c, x + 40, by, 130, 76); tri(c, x + 110, by, 90, 44);
       c.fillStyle = '#f4f8ff'; tri(c, x + 40, by - 54, 36, 22); tri(c, x - 30, by - 36, 26, 20); tri(c, x + 110, by - 26, 22, 18);

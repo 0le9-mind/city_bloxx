@@ -1,4 +1,4 @@
-/* City Bloxx — 44 локації: назви, кольори та форми будинків (7 видів у кожному місті) */
+/* City Bloxx — 52 локації: назви, кольори та форми будинків (7 видів у кожному місті) */
 (function () {
   'use strict';
   // n: назви [uk, en, es, de, fr, pt]; c: 7 кольорів стін (від 5 до 17 поверхів);
@@ -191,6 +191,41 @@
       sd: ['ribbon', 'grid', 'ribbon', 'hotel', 'grid', 'ribbon', 'tower'], rf: ['flat', 'flat', 'antenna', 'flat', 'antenna', 'flat', 'spire'],
       pat: 'plain', rc: '#8a98a8', w: '#d8f0ff', sky: ['#4ab4f4', '#fff2d8'], gr: '#d8bc78' }
   );
+  // ---- ще 8 міст (52)
+  C.push(
+    { id: 'seoul', n: ['Сеул', 'Seoul', 'Seúl', 'Seoul', 'Séoul', 'Seul'],
+      c: ['#d8d0c0', '#c85a4a', '#7a9ab8', '#e8d4a0', '#e8a8b8', '#f4f0e8', '#8a7a68'],
+      sd: ['lattice', 'lattice', 'grid', 'lattice', 'ribbon', 'lattice', 'tower'], rf: ['pagoda', 'pagoda', 'flat', 'pagoda', 'flat', 'pagoda', 'antenna'],
+      pat: 'tiles', rc: '#3a4a54', w: '#fff0b8', sky: ['#7cc0ee', '#f4f6fa'], gr: '#58a850' },
+    { id: 'bangkok', n: ['Бангкок', 'Bangkok', 'Bangkok', 'Bangkok', 'Bangkok', 'Bangkok'],
+      c: ['#f0c838', '#e8584a', '#58b8a0', '#f09a48', '#e878a8', '#f6f0e0', '#a868c8'],
+      sd: ['shutter', 'arch', 'shutter', 'lattice', 'shutter', 'arch', 'tower'], rf: ['pagoda', 'pagoda', 'spire', 'pagoda', 'spire', 'pagoda', 'spire'],
+      pat: 'plain', rc: '#d8a828', w: '#ffe9a0', sky: ['#5cc0f0', '#fff2d0'], gr: '#38a840' },
+    { id: 'oslo', n: ['Осло', 'Oslo', 'Oslo', 'Oslo', 'Oslo', 'Oslo'],
+      c: ['#d8483a', '#e8c040', '#f0ece4', '#3a7a98', '#a85a3a', '#7a9a68', '#e0d8c8'],
+      sd: ['grid', 'square', 'grid', 'square', 'shutter', 'grid', 'ribbon'], rf: ['gable', 'gable', 'gable', 'gable', 'gable', 'gable', 'flat'],
+      pat: 'board', rc: '#4a4a52', w: '#ffe9a0', sky: ['#8cc4e8', '#f2f6fa'], gr: '#4c9e4c' },
+    { id: 'brussels', n: ['Брюссель', 'Brussels', 'Bruselas', 'Brüssel', 'Bruxelles', 'Bruxelas'],
+      c: ['#c8a870', '#a88858', '#d8c090', '#9a8a78', '#e0d0a8', '#b89868', '#d0b888'],
+      sd: ['arch', 'grid', 'arch', 'grid', 'shutter', 'arch', 'tower'], rf: ['gable', 'gable', 'gable', 'spire', 'gable', 'gable', 'spire'],
+      pat: 'stone', rc: '#5a5a64', w: '#ffe9a0', sky: ['#9cb8d0', '#eef2f6'], gr: '#58a050' },
+    { id: 'nuuk', n: ['Нуук', 'Nuuk', 'Nuuk', 'Nuuk', 'Nuuk', 'Nuuk'],
+      c: ['#d8382f', '#f0c030', '#2f78b8', '#38a868', '#f08a30', '#f4f0e8', '#8a4a9a'],
+      sd: ['square', 'grid', 'square', 'grid', 'square', 'grid', 'shutter'], rf: ['gable', 'gable', 'gable', 'gable', 'gable', 'gable', 'gable'],
+      pat: 'board', rc: '#3a3a44', w: '#ffe9a0', sky: ['#a8d0ee', '#f4f8fc'], gr: '#a8b8a0' },
+    { id: 'honiara', n: ['Хоніара', 'Honiara', 'Honiara', 'Honiara', 'Honiara', 'Honiara'],
+      c: ['#e8d8b0', '#58b8b0', '#f0a858', '#a8d878', '#f0c8a0', '#78a8d8', '#f4ecd8'],
+      sd: ['lattice', 'shutter', 'lattice', 'shutter', 'lattice', 'shutter', 'square'], rf: ['gable', 'gable', 'gable', 'dome', 'gable', 'gable', 'gable'],
+      pat: 'board', rc: '#8a6a3a', w: '#ffe9a0', sky: ['#3cc4f0', '#e0faff'], gr: '#38b048' },
+    { id: 'dhaka', n: ['Дакка', 'Dhaka', 'Daca', 'Dhaka', 'Dacca', 'Daca'],
+      c: ['#c8503a', '#e8b838', '#58a870', '#d87a9a', '#e8d8b0', '#4a8ac8', '#f0e8d8'],
+      sd: ['arch', 'shutter', 'arch', 'lattice', 'arch', 'shutter', 'grid'], rf: ['flat', 'dome', 'flat', 'gable', 'dome', 'flat', 'antenna'],
+      pat: 'brick', rc: '#a85a3a', w: '#ffe9a0', sky: ['#7cc0e4', '#f2f0e0'], gr: '#38a444' },
+    { id: 'dili', n: ['Ділі', 'Dili', 'Dili', 'Dili', 'Dili', 'Díli'],
+      c: ['#e8584a', '#f0d048', '#f4f0e0', '#58a8c0', '#f09a58', '#78b868', '#d8c8a0'],
+      sd: ['shutter', 'arch', 'shutter', 'arch', 'shutter', 'arch', 'square'], rf: ['gable', 'gable', 'gable', 'dome', 'gable', 'gable', 'gable'],
+      pat: 'plain', rc: '#b84a30', w: '#ffe9a0', sky: ['#40c0f0', '#e4faff'], gr: '#58a840' }
+  );
   // ---- краєвид: пам'ятки (lm), дерева (tr), транспорт і тварини на дорозі (vh)
   var SC = {
     kyiv: { lm: ['sophia'], tr: 'chestnut', vh: ['car', 'car'] },
@@ -236,7 +271,15 @@
     tegucigalpa: { lm: ['picacho'], tr: 'pine', vh: ['minibus', 'car', 'scooter'] },
     bogota: { lm: ['monserrate'], tr: 'eucalyptus', vh: ['bus', 'minibus', 'car'] },
     baghdad: { lm: ['shaheed'], tr: 'date', vh: ['taxi', 'minibus', 'car'] },
-    dubai: { lm: ['burj'], tr: 'date', vh: ['car', 'taxi', 'camel'] }
+    dubai: { lm: ['burj'], tr: 'date', vh: ['car', 'taxi', 'camel'] },
+    seoul: { lm: ['namsan'], tr: 'maple', vh: ['bus', 'car'] },
+    bangkok: { lm: ['watarun'], tr: 'palm', vh: ['tuktuk', 'taxi', 'scooter'] },
+    oslo: { lm: ['opera'], tr: 'pine', vh: ['tram', 'car'] },
+    brussels: { lm: ['atomium'], tr: 'plane', vh: ['tram', 'car'] },
+    nuuk: { lm: ['sermitsiaq'], tr: 'bush', vh: ['car', 'car'] },
+    honiara: { lm: ['isles'], tr: 'palm', vh: ['minibus', 'car'] },
+    dhaka: { lm: ['dhakapar'], tr: 'bamboo', vh: ['tuktuk', 'bus', 'tuktuk'] },
+    dili: { lm: ['cristo'], tr: 'palm', vh: ['minibus', 'scooter'] }
   };
   C.forEach(function (c) { Object.assign(c, SC[c.id]); });
   window.CBCITIES = C;
