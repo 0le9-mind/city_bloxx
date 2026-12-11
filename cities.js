@@ -1,4 +1,4 @@
-/* City Bloxx — 37 локацій: назви, кольори та форми будинків (7 видів у кожному місті) */
+/* City Bloxx — 44 локації: назви, кольори та форми будинків (7 видів у кожному місті) */
 (function () {
   'use strict';
   // n: назви [uk, en, es, de, fr, pt]; c: 7 кольорів стін (від 5 до 17 поверхів);
@@ -160,6 +160,37 @@
       sd: ['shutter', 'grid', 'shutter', 'arch', 'grid', 'shutter', 'tower'], rf: ['gable', 'gable', 'flat', 'spire', 'gable', 'gable', 'spire'],
       pat: 'stone', rc: '#7a5a50', w: '#ffe9a0', sky: ['#78b8ea', '#f2f8fc'], gr: '#4ea848' }
   );
+  // ---- ще 7 міст (44)
+  C.push(
+    { id: 'monaco', n: ['Монако', 'Monaco', 'Mónaco', 'Monaco', 'Monaco', 'Mônaco'],
+      c: ['#f2e2c4', '#e8b8a0', '#f6e8a8', '#f4f0e8', '#e0a890', '#c8d8e0', '#f0d4a8'],
+      sd: ['shutter', 'arch', 'shutter', 'arch', 'grid', 'shutter', 'tower'], rf: ['gable', 'gable', 'dome', 'gable', 'dome', 'gable', 'spire'],
+      pat: 'plain', rc: '#c8503a', w: '#ffe9a0', sky: ['#4cb8f2', '#eaf8ff'], gr: '#58b058' },
+    { id: 'sanmarino', n: ['Сан-Маріно', 'San Marino', 'San Marino', 'San Marino', 'Saint-Marin', 'San Marino'],
+      c: ['#c8b898', '#a89880', '#d8c8a8', '#b8a888', '#e8dcc0', '#9a8a74', '#d0c0a0'],
+      sd: ['arch', 'lattice', 'arch', 'shutter', 'lattice', 'arch', 'tower'], rf: ['gable', 'gable', 'gable', 'spire', 'gable', 'gable', 'spire'],
+      pat: 'stone', rc: '#a85a3a', w: '#ffe9a0', sky: ['#78bcee', '#f2f6fa'], gr: '#58a650' },
+    { id: 'sanjose', n: ['Сан-Хосе', 'San José', 'San José', 'San José', 'San José', 'São José'],
+      c: ['#f0c84a', '#e8704a', '#5ab8a8', '#f0e0c0', '#e89ab0', '#7ab858', '#f4f0e0'],
+      sd: ['shutter', 'square', 'shutter', 'arch', 'square', 'shutter', 'grid'], rf: ['gable', 'gable', 'gable', 'gable', 'gable', 'dome', 'gable'],
+      pat: 'board', rc: '#b8503a', w: '#ffe9a0', sky: ['#4cbcf4', '#e8f8ff'], gr: '#38aa40' },
+    { id: 'tegucigalpa', n: ['Тегусігальпа', 'Tegucigalpa', 'Tegucigalpa', 'Tegucigalpa', 'Tégucigalpa', 'Tegucigalpa'],
+      c: ['#e8a860', '#d85a4a', '#58a8b8', '#f0d890', '#c8e0a0', '#f0e8d8', '#e0b0c8'],
+      sd: ['shutter', 'arch', 'shutter', 'arch', 'shutter', 'arch', 'square'], rf: ['gable', 'gable', 'gable', 'dome', 'gable', 'gable', 'gable'],
+      pat: 'plain', rc: '#b84a30', w: '#ffe9a0', sky: ['#58b8ee', '#f0f8ff'], gr: '#5aa648' },
+    { id: 'bogota', n: ['Богота', 'Bogotá', 'Bogotá', 'Bogotá', 'Bogota', 'Bogotá'],
+      c: ['#b85a3a', '#d89a58', '#8a5a44', '#e8d0a8', '#c87a50', '#f0e8d8', '#a86a48'],
+      sd: ['grid', 'shutter', 'grid', 'arch', 'grid', 'shutter', 'tower'], rf: ['gable', 'gable', 'gable', 'dome', 'gable', 'gable', 'antenna'],
+      pat: 'brick', rc: '#8a4a38', w: '#ffe9a0', sky: ['#98b8d0', '#eef2f6'], gr: '#4e9a50' },
+    { id: 'baghdad', n: ['Багдад', 'Baghdad', 'Bagdad', 'Bagdad', 'Bagdad', 'Bagdá'],
+      c: ['#d8b878', '#c8a468', '#e8d098', '#b89460', '#f0dca8', '#a88858', '#e4c88c'],
+      sd: ['lattice', 'arch', 'lattice', 'shutter', 'arch', 'lattice', 'tower'], rf: ['flat', 'dome', 'flat', 'dome', 'flat', 'spire', 'dome'],
+      pat: 'brick', rc: '#2f8a9a', w: '#ffe9a0', sky: ['#58b0e4', '#f6ecd0'], gr: '#a8a860' },
+    { id: 'dubai', n: ['Дубай', 'Dubai', 'Dubái', 'Dubai', 'Dubaï', 'Dubai'],
+      c: ['#c8dcec', '#e8e8f0', '#9ab8d8', '#f0e4c8', '#b8c8d8', '#fafafa', '#d8c898'],
+      sd: ['ribbon', 'grid', 'ribbon', 'hotel', 'grid', 'ribbon', 'tower'], rf: ['flat', 'flat', 'antenna', 'flat', 'antenna', 'flat', 'spire'],
+      pat: 'plain', rc: '#8a98a8', w: '#d8f0ff', sky: ['#4ab4f4', '#fff2d8'], gr: '#d8bc78' }
+  );
   // ---- краєвид: пам'ятки (lm), дерева (tr), транспорт і тварини на дорозі (vh)
   var SC = {
     kyiv: { lm: ['sophia'], tr: 'chestnut', vh: ['car', 'car'] },
@@ -198,7 +229,14 @@
     willemstad: { lm: ['pontoon'], tr: 'divi', vh: ['car', 'scooter'] },
     nassau: { lm: ['govhouse'], tr: 'palm', vh: ['car', 'scooter'] },
     honolulu: { lm: ['diamondhead'], tr: 'palm', vh: ['car', 'scooter', 'car'] },
-    geneva: { lm: ['alps', 'jetdeau'], tr: 'poplar', vh: ['tram', 'car'] }
+    geneva: { lm: ['alps', 'jetdeau'], tr: 'poplar', vh: ['tram', 'car'] },
+    monaco: { lm: ['monaco'], tr: 'umbrella', vh: ['taxi', 'car', 'car'] },
+    sanmarino: { lm: ['titano'], tr: 'cypress', vh: ['car', 'scooter'] },
+    sanjose: { lm: ['teatro'], tr: 'ipe', vh: ['bus', 'car'] },
+    tegucigalpa: { lm: ['picacho'], tr: 'pine', vh: ['minibus', 'car', 'scooter'] },
+    bogota: { lm: ['monserrate'], tr: 'eucalyptus', vh: ['bus', 'minibus', 'car'] },
+    baghdad: { lm: ['shaheed'], tr: 'date', vh: ['taxi', 'minibus', 'car'] },
+    dubai: { lm: ['burj'], tr: 'date', vh: ['car', 'taxi', 'camel'] }
   };
   C.forEach(function (c) { Object.assign(c, SC[c.id]); });
   window.CBCITIES = C;

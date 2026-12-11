@@ -296,6 +296,49 @@
       for (k = 0; k < 16; k++) { R(c, x - 2 - k * 0.7, by - 56 + k * 0.7 + (k * k) / 14, 1, 2); R(c, x + 2 + k * 0.7, by - 56 + k * 0.7 + (k * k) / 14, 1, 2); }
       c.fillStyle = P.hi; disc(c, x, by - 62, 3);
     },
+    monaco: function (c, x, by, P) {
+      c.fillStyle = P.rock; tri(c, x + 20, by, 120, 30); c.fillStyle = P.sand; R(c, x - 6, by - 36, 52, 12); R(c, x + 6, by - 46, 12, 10); tri(c, x + 12, by - 46, 14, 8); R(c, x + 34, by - 52, 6, 20); tri(c, x + 37, by - 52, 8, 8);
+      c.fillStyle = P.col; R(c, x - 58, by - 18, 44, 18); R(c, x - 50, by - 28, 8, 10); R(c, x - 32, by - 28, 8, 10); tri(c, x - 46, by - 28, 10, 6); tri(c, x - 28, by - 28, 10, 6);
+      c.fillStyle = P.hi; R(c, x - 54, by - 12, 3, 6); R(c, x - 44, by - 12, 3, 6); R(c, x - 34, by - 12, 3, 6); R(c, x - 24, by - 12, 3, 6);
+    },
+    titano: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.rock; for (k = 0; k < 40; k++) { hw = 58 - k * 0.9; R(c, x - hw, by - k, hw * 2, 1); }
+      c.fillStyle = P.col; [[-22, 18, 10], [2, 26, 12], [26, 16, 9]].forEach(function (o) { R(c, x + o[0] - o[2] / 2, by - 40 - o[1], o[2], o[1]); R(c, x + o[0] - o[2] / 2 - 1, by - 42 - o[1], o[2] + 2, 3); for (var j = 0; j < o[2] + 2; j += 3) R(c, x + o[0] - o[2] / 2 - 1 + j, by - 45 - o[1], 2, 3); });
+      R(c, x - 40, by - 44, 80, 4);
+    },
+    teatro: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.sand; R(c, x - 38, by - 22, 76, 22); R(c, x - 20, by - 30, 40, 8); tri(c, x, by - 30, 44, 8); dome(c, x, by - 38, 10);
+      c.fillStyle = P.col; for (k = 0; k < 6; k++) R(c, x - 18 + k * 7, by - 22, 3, 18);
+      c.fillStyle = P.rock; tri(c, x + 62, by, 90, 56); c.fillStyle = P.dk; tri(c, x + 62, by - 40, 22, 16);
+    },
+    picacho: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.green; for (k = 0; k < 50; k++) { hw = 70 - k * 1.1; R(c, x - hw, by - k, hw * 2, 1); }
+      c.fillStyle = P.hi; R(c, x - 1, by - 66, 2, 14); R(c, x - 6, by - 62, 12, 2);
+      c.fillStyle = P.sand; R(c, x - 90, by - 22, 26, 22); dome(c, x - 77, by - 22, 8); R(c, x - 90, by - 30, 5, 8); R(c, x - 70, by - 30, 5, 8);
+    },
+    monserrate: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.rock; for (k = 0; k < 60; k++) { hw = 90 - k * 1.2; R(c, x - hw, by - k, hw * 2, 1); }
+      c.fillStyle = P.hi; R(c, x - 6, by - 72, 12, 12); tri(c, x, by - 72, 14, 8); R(c, x, by - 84, 1, 6); R(c, x - 2, by - 82, 5, 1);
+      c.fillStyle = P.col; R(c, x + 80, by - 70, 12, 70); R(c, x + 70, by - 50, 10, 50);
+    },
+    shaheed: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.col; R(c, x - 36, by - 6, 72, 6);
+      c.fillStyle = P.green; for (k = 0; k < 30; k++) { hw = Math.round(Math.sqrt(900 - k * k) * 0.62); R(c, x - 30 + (k > 22 ? 4 : 0) - hw * 0.0, by - 6 - k, 1, 1); R(c, x - hw, by - 6 - k, hw, 1); R(c, x + 2, by - 6 - k, hw, 1); }
+      c.fillStyle = P.skyc; R(c, x, by - 36, 2, 30);
+      c.fillStyle = P.col; R(c, x + 50, by - 82, 8, 82); R(c, x + 46, by - 44, 16, 6); disc(c, x + 54, by - 52, 5); R(c, x + 53, by - 100, 2, 18);
+    },
+    burj: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.col; for (k = 0; k < 110; k++) { hw = 8 - Math.floor(k / 14) + (k < 14 ? 0 : 0); hw = Math.max(1, 8 - Math.floor(k * 7.2 / 110)); R(c, x - hw, by - k, hw * 2, 1); }
+      R(c, x, by - 122, 1, 12); c.fillStyle = P.hi; R(c, x - 1, by - 100, 1, 90);
+      c.fillStyle = P.col; R(c, x + 48, by - 14, 4, 14); for (k = 0; k < 24; k++) R(c, x + 50 + k, by - 16 - Math.round(k * 0.0) - Math.round(34 * Math.sin(k / 24 * 1.5708)) + 18, 1, 16); 
+      c.fillStyle = P.hi; R(c, x + 52, by - 8, 20, 2);
+    },
     alps: function (c, x, by, P) {
       c.fillStyle = P.dk; tri(c, x - 30, by, 110, 56); tri(c, x + 40, by, 130, 76); tri(c, x + 110, by, 90, 44);
       c.fillStyle = '#f4f8ff'; tri(c, x + 40, by - 54, 36, 22); tri(c, x - 30, by - 36, 26, 20); tri(c, x + 110, by - 26, 22, 18);
@@ -338,6 +381,7 @@
     fern: function (c, x, gy) { var k; trunk(c, x, gy, 10, 2, '#5a4a32'); c.fillStyle = '#3a8a48'; for (k = -6; k <= 6; k += 2) R(c, x + 1 + k, gy - 12 - Math.round(3 - Math.abs(k) / 2) + (Math.abs(k) > 4 ? 3 : 0), 2, 2); c.fillStyle = '#5ab060'; R(c, x - 3, gy - 13, 8, 2); },
     ipe: function (c, x, gy) { trunk(c, x, gy, 9); c.fillStyle = '#f0c42a'; disc(c, x + 1, gy - 14, 6); c.fillStyle = '#ffe070'; R(c, x - 3, gy - 18, 3, 2); },
     divi: function (c, x, gy) { var k; c.fillStyle = '#6b4a2a'; R(c, x, gy - 8, 2, 8); R(c, x + 1, gy - 10, 3, 3); c.fillStyle = '#4a9a3a'; R(c, x - 6, gy - 13, 16, 3); R(c, x - 3, gy - 15, 10, 2); c.fillStyle = '#6cba52'; R(c, x - 3, gy - 15, 5, 1); },
+    pine: function (c, x, gy) { var k, w; trunk(c, x, gy, 4); c.fillStyle = '#2a6a3a'; for (k = 0; k < 4; k++) { w = 12 - k * 2; R(c, x + 1 - w / 2, gy - 6 - k * 4, w, 4); } c.fillStyle = '#3a8a4a'; R(c, x - 1, gy - 22, 3, 2); },
     poplar: function (c, x, gy) { var k; trunk(c, x, gy, 5); c.fillStyle = '#4a9a48'; for (k = 0; k < 20; k++) R(c, x - 1 + (k % 5 === 0 ? -1 : 0), gy - 5 - k, 4 + (k % 5 === 0 ? 1 : 0), 1); }
   };
   // дерева з додатковим кольором: назва → [функція, колір крони, світлий відтінок]
