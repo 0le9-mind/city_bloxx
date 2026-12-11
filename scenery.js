@@ -239,6 +239,66 @@
       c.fillStyle = P.col; R(c, x - 10, by - 90, 20, 90); R(c, x - 9, by - 92, 18, 2); R(c, x + 16, by - 72, 18, 72); tri(c, x + 25, by - 72, 18, 9); R(c, x + 38, by - 72, 18, 72);
       R(c, x - 48, by - 30, 10, 30); tri(c, x - 43, by - 30, 12, 8);
       c.fillStyle = P.hi; disc(c, x - 43, by - 22, 2); R(c, x - 6, by - 80, 2, 60);
+    },
+    westerkerk: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.col; R(c, x - 22, by - 26, 44, 26); tri(c, x - 8, by - 26, 28, 10); R(c, x + 6, by - 62, 12, 36); R(c, x + 5, by - 68, 14, 6); R(c, x + 8, by - 76, 8, 8); tri(c, x + 12, by - 76, 8, 12);
+      c.fillStyle = P.gold; R(c, x + 4, by - 70, 16, 2); c.fillStyle = P.hi; R(c, x + 10, by - 56, 2, 8); for (k = 0; k < 4; k++) R(c, x - 18 + k * 8, by - 16, 3, 8);
+      c.fillStyle = P.col; [[-46, 22], [-38, 30], [-30, 24]].forEach(function (o) { R(c, x + o[0], by - o[1], 7, o[1]); tri(c, x + o[0] + 3.5, by - o[1], 7, 4); });
+    },
+    windmill: function (c, x, by, P) {
+      var a = 0.5, i;
+      c.fillStyle = P.col; for (i = 0; i < 26; i++) R(c, x - 7 + i * 0.12, by - i, 14 - i * 0.24, 1); tri(c, x, by - 26, 10, 6);
+      c.fillStyle = P.dk; for (i = 0; i < 4; i++) { line(c, x, by - 24, x + 22 * Math.cos(a + i * 1.5708), by - 24 + 22 * Math.sin(a + i * 1.5708)); }
+      c.fillStyle = P.hi; R(c, x - 1, by - 8, 2, 8);
+    },
+    parliament: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.col; R(c, x - 54, by - 20, 108, 20); R(c, x - 18, by - 28, 36, 8); R(c, x - 9, by - 40, 18, 12); dome(c, x, by - 40, 12); R(c, x, by - 62, 1, 10);
+      c.fillStyle = P.dk; for (k = 0; k < 12; k++) R(c, x - 50 + k * 9, by - 16, 3, 9);
+      [-48, -32, 32, 48].forEach(function (o) { R(c, x + o - 2, by - 34, 5, 14); tri(c, x + o, by - 34, 7, 12); });
+      c.fillStyle = P.red; dome(c, x, by - 44, 6);
+    },
+    chainbridge: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.col; R(c, x - 40, by - 8, 80, 3); [-22, 22].forEach(function (o) { R(c, x + o - 3, by - 38, 6, 38); R(c, x + o - 4, by - 40, 8, 3); });
+      c.fillStyle = P.dk; for (k = -22; k <= 22; k += 2) R(c, x + k, by - 36 + Math.round(Math.pow(k / 22, 2) * 22), 2, 1);
+      for (k = -22; k <= 22; k += 6) R(c, x + k, by - 14 - Math.round(0), 1, 6);
+      for (k = 0; k <= 18; k++) { R(c, x - 22 - k * 1.2, by - 36 + Math.round(k * 1.5), 2, 1); R(c, x + 22 + k * 1.2, by - 36 + Math.round(k * 1.5), 2, 1); }
+    },
+    roundtower: function (c, x, by, P) {
+      c.fillStyle = P.col; R(c, x - 8, by - 46, 16, 46); R(c, x - 10, by - 50, 20, 4); R(c, x - 6, by - 58, 12, 8); tri(c, x, by - 58, 12, 12);
+      c.fillStyle = P.green; tri(c, x, by - 58, 12, 12); c.fillStyle = P.hi; R(c, x - 1, by - 38, 2, 6); R(c, x - 1, by - 24, 2, 6);
+      c.fillStyle = P.col; R(c, x + 18, by - 22, 36, 22); tri(c, x + 36, by - 22, 38, 10); R(c, x + 48, by - 40, 4, 18); tri(c, x + 50, by - 40, 6, 10);
+    },
+    pontoon: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.col; R(c, x - 50, by - 6, 100, 3); for (k = 0; k < 6; k++) R(c, x - 46 + k * 18, by - 3, 10, 3);
+      c.fillStyle = P.red; R(c, x - 34, by - 18, 22, 12); c.fillStyle = P.hi; R(c, x - 34, by - 15, 22, 2); R(c, x - 20, by - 10, 3, 4);
+      c.fillStyle = P.gold; R(c, x + 6, by - 14, 18, 8); R(c, x + 12, by - 22, 6, 8); R(c, x + 30, by - 12, 14, 6); c.fillStyle = P.pink; R(c, x + 30, by - 18, 14, 6);
+    },
+    govhouse: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.pink; R(c, x - 36, by - 24, 72, 24); R(c, x - 22, by - 34, 44, 10); tri(c, x, by - 34, 46, 10);
+      c.fillStyle = P.hi; for (k = 0; k < 6; k++) R(c, x - 20 + k * 8, by - 24, 3, 18); R(c, x - 30, by - 18, 4, 8); R(c, x + 26, by - 18, 4, 8);
+      c.fillStyle = P.col; R(c, x + 44, by - 28, 6, 28); tri(c, x + 47, by - 28, 8, 8); R(c, x + 46, by - 33, 2, 5);
+    },
+    diamondhead: function (c, x, by, P) {
+      var k, hw;
+      c.fillStyle = P.rock; for (k = 0; k < 44; k++) { hw = 70 * Math.pow(1 - k / 44, 0.8) + (k > 36 ? 0 : 0); R(c, x - hw * 0.5, by - k, hw * 0.9 + 14, 1); }
+      c.fillStyle = P.green; for (k = 0; k < 14; k++) R(c, x - 36 + k * 4, by - 14 - (k % 3), 3, 2);
+      c.fillStyle = P.sand; R(c, x - 40, by - 3, 100, 3);
+    },
+    jetdeau: function (c, x, by, P) {
+      var k;
+      c.fillStyle = P.col; R(c, x - 40, by - 2, 80, 2); R(c, x - 16, by - 5, 32, 3);
+      c.fillStyle = P.hi; for (k = 0; k < 60; k++) { R(c, x + (k % 3) - 1, by - 5 - k, 2, 1); }
+      for (k = 0; k < 16; k++) { R(c, x - 2 - k * 0.7, by - 56 + k * 0.7 + (k * k) / 14, 1, 2); R(c, x + 2 + k * 0.7, by - 56 + k * 0.7 + (k * k) / 14, 1, 2); }
+      c.fillStyle = P.hi; disc(c, x, by - 62, 3);
+    },
+    alps: function (c, x, by, P) {
+      c.fillStyle = P.dk; tri(c, x - 30, by, 110, 56); tri(c, x + 40, by, 130, 76); tri(c, x + 110, by, 90, 44);
+      c.fillStyle = '#f4f8ff'; tri(c, x + 40, by - 54, 36, 22); tri(c, x - 30, by - 36, 26, 20); tri(c, x + 110, by - 26, 22, 18);
     }
   };
 
@@ -277,6 +337,7 @@
     cactus: function (c, x, gy) { c.fillStyle = '#3a8a4a'; R(c, x, gy - 17, 4, 17); R(c, x - 5, gy - 11, 5, 2); R(c, x - 5, gy - 15, 2, 6); R(c, x + 4, gy - 8, 5, 2); R(c, x + 7, gy - 13, 2, 7); c.fillStyle = '#5ab068'; R(c, x + 1, gy - 17, 1, 15); },
     fern: function (c, x, gy) { var k; trunk(c, x, gy, 10, 2, '#5a4a32'); c.fillStyle = '#3a8a48'; for (k = -6; k <= 6; k += 2) R(c, x + 1 + k, gy - 12 - Math.round(3 - Math.abs(k) / 2) + (Math.abs(k) > 4 ? 3 : 0), 2, 2); c.fillStyle = '#5ab060'; R(c, x - 3, gy - 13, 8, 2); },
     ipe: function (c, x, gy) { trunk(c, x, gy, 9); c.fillStyle = '#f0c42a'; disc(c, x + 1, gy - 14, 6); c.fillStyle = '#ffe070'; R(c, x - 3, gy - 18, 3, 2); },
+    divi: function (c, x, gy) { var k; c.fillStyle = '#6b4a2a'; R(c, x, gy - 8, 2, 8); R(c, x + 1, gy - 10, 3, 3); c.fillStyle = '#4a9a3a'; R(c, x - 6, gy - 13, 16, 3); R(c, x - 3, gy - 15, 10, 2); c.fillStyle = '#6cba52'; R(c, x - 3, gy - 15, 5, 1); },
     poplar: function (c, x, gy) { var k; trunk(c, x, gy, 5); c.fillStyle = '#4a9a48'; for (k = 0; k < 20; k++) R(c, x - 1 + (k % 5 === 0 ? -1 : 0), gy - 5 - k, 4 + (k % 5 === 0 ? 1 : 0), 1); }
   };
   // дерева з додатковим кольором: назва → [функція, колір крони, світлий відтінок]
@@ -312,6 +373,10 @@
     scooter: { sp: 24, h: 11, draw: function (c) {
       c.fillStyle = '#d83a3a'; R(c, -5, -5, 10, 2); R(c, 3, -8, 1, 4); c.fillStyle = '#22345c'; R(c, -2, -10, 3, 5); c.fillStyle = '#f2c9a0'; R(c, -2, -13, 3, 3);
       c.fillStyle = '#111'; R(c, -5, -3, 3, 3); R(c, 3, -3, 3, 3);
+    } },
+    bike: { sp: 12, h: 14, draw: function (c, t, col) {
+      c.fillStyle = '#111'; R(c, -5, -4, 3, 3); R(c, 3, -4, 3, 3); c.fillStyle = '#555'; R(c, -4, -5, 8, 1); R(c, 1, -8, 1, 4);
+      c.fillStyle = col; R(c, -2, -11, 3, 5); c.fillStyle = '#f2c9a0'; R(c, -2, -14, 3, 3); c.fillStyle = '#c8802a'; R(c, -2, -15, 3, 1);
     } },
     camel: { sp: 9, h: 14, walk: 1, draw: function (c, t) {
       var k, ph;

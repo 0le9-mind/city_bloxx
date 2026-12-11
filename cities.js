@@ -1,4 +1,4 @@
-/* City Bloxx — 23 локації: назви, кольори та форми будинків (7 видів у кожному місті) */
+/* City Bloxx — 37 локацій: назви, кольори та форми будинків (7 видів у кожному місті) */
 (function () {
   'use strict';
   // n: назви [uk, en, es, de, fr, pt]; c: 7 кольорів стін (від 5 до 17 поверхів);
@@ -129,6 +129,37 @@
       sd: ['ribbon', 'square', 'ribbon', 'square', 'grid', 'ribbon', 'tower'], rf: ['flat', 'flat', 'flat', 'flat', 'antenna', 'flat', 'antenna'],
       pat: 'plain', rc: '#8a8a90', w: '#ffe9a0', sky: ['#4fb4f2', '#f0f8ff'], gr: '#9ab860' }
   );
+  // ---- ще 7 міст (37)
+  C.push(
+    { id: 'amsterdam', n: ['Амстердам', 'Amsterdam', 'Ámsterdam', 'Amsterdam', 'Amsterdam', 'Amesterdão'],
+      c: ['#a8523a', '#8a3f2e', '#c9764a', '#6a4a3a', '#d09a74', '#e8dcc8', '#b86a4a'],
+      sd: ['grid', 'square', 'grid', 'square', 'shutter', 'grid', 'shutter'], rf: ['gable', 'gable', 'gable', 'gable', 'gable', 'gable', 'gable'],
+      pat: 'brick', rc: '#3a3a44', w: '#ffe9a0', sky: ['#8cc4e8', '#eef2f6'], gr: '#58b048' },
+    { id: 'budapest', n: ['Будапешт', 'Budapest', 'Budapest', 'Budapest', 'Budapest', 'Budapeste'],
+      c: ['#e8d8b0', '#c8a878', '#d8c0a0', '#a8a898', '#f0e4c8', '#b89870', '#e0c890'],
+      sd: ['arch', 'arch', 'shutter', 'arch', 'grid', 'arch', 'tower'], rf: ['gable', 'dome', 'gable', 'spire', 'dome', 'gable', 'spire'],
+      pat: 'stone', rc: '#a8472e', w: '#ffe9a0', sky: ['#6cc0ee', '#f0f6fa'], gr: '#4ea44a' },
+    { id: 'copenhagen', n: ['Копенгаген', 'Copenhagen', 'Copenhague', 'Kopenhagen', 'Copenhague', 'Copenhaga'],
+      c: ['#e8b838', '#d9473b', '#3a78b8', '#e8d0b0', '#6aa890', '#f2a8a0', '#c85a3a'],
+      sd: ['grid', 'square', 'shutter', 'grid', 'square', 'shutter', 'grid'], rf: ['gable', 'gable', 'gable', 'spire', 'gable', 'gable', 'spire'],
+      pat: 'plain', rc: '#6a4a44', w: '#ffe9a0', sky: ['#78bce8', '#eef4f8'], gr: '#4eaa50' },
+    { id: 'willemstad', n: ['Віллемстад', 'Willemstad', 'Willemstad', 'Willemstad', 'Willemstad', 'Willemstad'],
+      c: ['#f0d048', '#f08a8a', '#58b8c8', '#f09a48', '#a8d868', '#e8e0f0', '#d86aa8'],
+      sd: ['shutter', 'arch', 'shutter', 'arch', 'shutter', 'grid', 'arch'], rf: ['gable', 'gable', 'dome', 'gable', 'gable', 'dome', 'gable'],
+      pat: 'plain', rc: '#c8503a', w: '#ffe9a0', sky: ['#4cc0f0', '#e4f8ff'], gr: '#a8b858' },
+    { id: 'nassau', n: ['Нассау', 'Nassau', 'Nasáu', 'Nassau', 'Nassau', 'Nassau'],
+      c: ['#f4a8c0', '#78d0e0', '#f8e078', '#a8e0a8', '#f8c898', '#e8d0f0', '#fff4e0'],
+      sd: ['shutter', 'arch', 'shutter', 'arch', 'shutter', 'arch', 'shutter'], rf: ['gable', 'gable', 'flat', 'gable', 'dome', 'gable', 'gable'],
+      pat: 'plain', rc: '#e8e0d0', w: '#ffe9a0', sky: ['#3cc4f4', '#e0faff'], gr: '#58b858' },
+    { id: 'honolulu', n: ['Гонолулу', 'Honolulu', 'Honolulu', 'Honolulu', 'Honolulu', 'Honolulu'],
+      c: ['#f4e8d0', '#f0a068', '#78c8d0', '#f8f0e0', '#e8d078', '#f4b0a0', '#a8d0e8'],
+      sd: ['ribbon', 'shutter', 'square', 'ribbon', 'grid', 'shutter', 'tower'], rf: ['gable', 'gable', 'flat', 'gable', 'flat', 'gable', 'antenna'],
+      pat: 'board', rc: '#c8503a', w: '#ffe9a0', sky: ['#38b8f8', '#e0f8ff'], gr: '#38b048' },
+    { id: 'geneva', n: ['Женева', 'Geneva', 'Ginebra', 'Genf', 'Genève', 'Genebra'],
+      c: ['#e8e0d0', '#c8a888', '#d8d8e0', '#b89878', '#f0ece4', '#c0b098', '#e4d4b8'],
+      sd: ['shutter', 'grid', 'shutter', 'arch', 'grid', 'shutter', 'tower'], rf: ['gable', 'gable', 'flat', 'spire', 'gable', 'gable', 'spire'],
+      pat: 'stone', rc: '#7a5a50', w: '#ffe9a0', sky: ['#78b8ea', '#f2f8fc'], gr: '#4ea848' }
+  );
   // ---- краєвид: пам'ятки (lm), дерева (tr), транспорт і тварини на дорозі (vh)
   var SC = {
     kyiv: { lm: ['sophia'], tr: 'chestnut', vh: ['car', 'car'] },
@@ -160,7 +191,14 @@
     damascus: { lm: ['umayyad', 'qasioun'], tr: 'poplar', vh: ['car', 'minibus'] },
     riyadh: { lm: ['kingdom', 'faisal'], tr: 'date', td: 0.4, dune: true, vh: ['camel', 'camel', 'camel'] },
     casablanca: { lm: ['hassan2'], tr: 'palm', vh: ['tram', 'car'] },
-    telaviv: { lm: ['azrieli'], tr: 'oak', vh: ['car', 'scooter'] }
+    telaviv: { lm: ['azrieli'], tr: 'oak', vh: ['car', 'scooter'] },
+    amsterdam: { lm: ['westerkerk', 'windmill'], tr: 'plane', vh: ['bike', 'bike', 'tram'] },
+    budapest: { lm: ['parliament', 'chainbridge'], tr: 'round', vh: ['tram', 'car'] },
+    copenhagen: { lm: ['roundtower'], tr: 'oak', vh: ['bike', 'bike', 'car'] },
+    willemstad: { lm: ['pontoon'], tr: 'divi', vh: ['car', 'scooter'] },
+    nassau: { lm: ['govhouse'], tr: 'palm', vh: ['car', 'scooter'] },
+    honolulu: { lm: ['diamondhead'], tr: 'palm', vh: ['car', 'scooter', 'car'] },
+    geneva: { lm: ['alps', 'jetdeau'], tr: 'poplar', vh: ['tram', 'car'] }
   };
   C.forEach(function (c) { Object.assign(c, SC[c.id]); });
   window.CBCITIES = C;
